@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ServiceCardsSection } from "@/components/service-cards-section";
 import { ContactsSection } from "@/components/contacts-section";
+import { PortfolioGallery } from "@/components/portfolio-gallery";
+import { galleryItems } from "@/lib/gallery-data";
 import {
   Leaf,
   Sparkles,
@@ -292,6 +294,22 @@ export default function HomePage() {
                 </div>
               ))}
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="portfolio" className="container mx-auto px-4 py-16 sm:py-20">
+        <div className="max-w-5xl mx-auto">
+          <div className="text-center space-y-3 mb-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              Наши работы
+            </h2>
+            <p className="text-muted-foreground max-w-md mx-auto">
+              Фотографии выполненных работ — убедитесь в качестве сами
+            </p>
+          </div>
+          <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <PortfolioGallery items={galleryItems} />
           </div>
         </div>
       </section>

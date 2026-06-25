@@ -20,6 +20,7 @@ export const metadata: Metadata = {
 const navLinks = [
   { href: "/", label: "Главная" },
   { href: "#services", label: "Услуги" },
+  { href: "#portfolio", label: "Портфолио" },
   { href: "#about", label: "О нас" },
   { href: "#contacts", label: "Контакты" },
 ];
