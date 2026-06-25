@@ -10,11 +10,45 @@ import { Toaster } from "@/components/ui/sonner";
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
 const appName = "BIOUBORKA.UZ";
+const appDescription =
+  "Экологичная уборка квартир и домов в Ташкенте. Безопасные средства, гипоаллергенно, забота о вашем здоровье.";
+const appUrl = "https://biouborka.uz";
 
 export const metadata: Metadata = {
-  title: `${appName} — Профессиональная биоуборка в Ташкенте`,
-  description:
-    "Экологичная уборка квартир и домов в Ташкенте. Безопасные средства, гипоаллергенно, забота о вашем здоровье.",
+  metadataBase: new URL(appUrl),
+  title: {
+    default: `${appName} — Профессиональная биоуборка в Ташкенте`,
+    template: `%s | ${appName}`,
+  },
+  description: appDescription,
+  keywords: [
+    "биоуборка",
+    "экологичная уборка",
+    "уборка квартир Ташкент",
+    "клининг Ташкент",
+    "химчистка мебели Ташкент",
+    "уборка после ремонта",
+    "безопасная уборка",
+    "гипоаллергенная уборка",
+    "BIOUBORKA",
+    "biouborka.uz",
+  ],
+  openGraph: {
+    type: "website",
+    locale: "ru_UZ",
+    siteName: appName,
+    title: `${appName} — Профессиональная биоуборка в Ташкенте`,
+    description: appDescription,
+    url: appUrl,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${appName} — Профессиональная биоуборка в Ташкенте`,
+    description: appDescription,
+  },
+  alternates: {
+    canonical: appUrl,
+  },
 };
 
 const navLinks = [

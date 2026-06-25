@@ -168,5 +168,14 @@ tasks:
       - task-005
       - task-006
     related_feature: Каталог услуг и цены
-    status: pending
-    summary: null
+    status: completed
+    summary: >-
+      Настроена SEO-оптимизация: в app/layout.tsx добавлены metadataBase, Open
+      Graph (locale ru_UZ, type website, siteName), Twitter card, keywords (14
+      целевых слов), canonical URL и title-шаблон. Главная страница в
+      app/page.tsx получила уникальный title/description с переопределением OG.
+      Создан app/sitemap.ts с одной записью для корневого URL (priority 1.0,
+      weekly). Семантическая структура усилена: <article> для карточек услуг,
+      преимуществ, ценностей и отзывов; роль group и aria-pressed для
+      фильтров галереи; aria-label для кнопок просмотра и заглушек иконок.
+      robots.ts уже существовал. typecheck, lint, build проходят без ошибок.

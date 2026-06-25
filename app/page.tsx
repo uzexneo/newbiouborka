@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ServiceCardsSection } from "@/components/service-cards-section";
 import { ContactsSection } from "@/components/contacts-section";
@@ -15,6 +16,17 @@ import {
   Award,
   Quote,
 } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "Профессиональная биоуборка в Ташкенте",
+  description:
+    "BIOUBORKA.UZ — экологичная уборка квартир и домов в Ташкенте. Безопасные био-средства, химчистка мебели, уборка после ремонта. Забота о вашем здоровье.",
+  openGraph: {
+    title: "BIOUBORKA.UZ — Профессиональная биоуборка в Ташкенте",
+    description:
+      "Экологичная уборка квартир и домов в Ташкенте. Безопасные био-средства, химчистка мебели, уборка после ремонта.",
+  },
+};
 
 const benefits = [
   {
@@ -170,7 +182,7 @@ export default function HomePage() {
             {benefits.map((benefit, i) => {
               const Icon = benefit.icon;
               return (
-                <div
+                <article
                   key={benefit.title}
                   className="card-hover rounded-xl border bg-card p-6 space-y-3 animate-in fade-in slide-in-from-bottom-4 duration-500"
                   style={{ animationDelay: `${i * 100}ms` }}
@@ -182,7 +194,7 @@ export default function HomePage() {
                   <p className="text-sm text-muted-foreground leading-relaxed">
                     {benefit.description}
                   </p>
-                </div>
+                </article>
               );
             })}
           </div>
@@ -221,7 +233,7 @@ export default function HomePage() {
               {values.map((value, i) => {
                 const Icon = value.icon;
                 return (
-                  <div
+                  <article
                     key={value.title}
                     className="card-hover rounded-xl border bg-card p-5 space-y-2 animate-in fade-in slide-in-from-bottom-4 duration-500"
                     style={{ animationDelay: `${i * 100}ms` }}
@@ -233,7 +245,7 @@ export default function HomePage() {
                     <p className="text-xs text-muted-foreground leading-relaxed">
                       {value.description}
                     </p>
-                  </div>
+                  </article>
                 );
               })}
             </div>
@@ -255,12 +267,15 @@ export default function HomePage() {
             </div>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {testimonials.map((review, i) => (
-                <div
+                <article
                   key={review.name}
                   className="card-hover rounded-xl border bg-card p-6 flex flex-col animate-in fade-in slide-in-from-bottom-4 duration-500"
                   style={{ animationDelay: `${i * 100}ms` }}
                 >
-                  <div className="flex gap-0.5 mb-3">
+                  <div
+                    className="flex gap-0.5 mb-3"
+                    aria-label={`${review.rating} из 5`}
+                  >
                     {Array.from({ length: 5 }, (_, j) => (
                       <Star
                         key={j}
@@ -291,7 +306,7 @@ export default function HomePage() {
                       </div>
                     </div>
                   </div>
-                </div>
+                </article>
               ))}
             </div>
           </div>

@@ -53,7 +53,7 @@ export function ServiceCardsSection({ services }: ServiceCardsSectionProps) {
             {services.map((service, i) => {
               const Icon = iconMap[service.icon];
               return (
-                <div
+                <article
                   key={service.title}
                   className="card-hover rounded-xl border bg-card p-6 flex flex-col animate-in fade-in slide-in-from-bottom-4 duration-500"
                   style={{ animationDelay: `${i * 100}ms` }}
@@ -75,7 +75,7 @@ export function ServiceCardsSection({ services }: ServiceCardsSectionProps) {
                   >
                     Заказать
                   </button>
-                </div>
+                </article>
               );
             })}
           </div>

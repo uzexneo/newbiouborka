@@ -39,7 +39,11 @@ export function PortfolioGallery({ items }: { items: GalleryItem[] }) {
 
   return (
     <>
-      <div className="flex flex-wrap gap-2 justify-center mb-10">
+      <div
+        className="flex flex-wrap gap-2 justify-center mb-10"
+        role="group"
+        aria-label="Фильтр по категориям"
+      >
         {["all", ...new Set(items.map((i) => i.category))].map((cat) => {
           const label =
             cat === "all"
@@ -57,6 +61,7 @@ export function PortfolioGallery({ items }: { items: GalleryItem[] }) {
             <button
               key={cat}
               onClick={() => setFilter(cat)}
+              aria-pressed={filter === cat}
               className={cn(
                 "rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
                 filter === cat
@@ -74,24 +79,32 @@ export function PortfolioGallery({ items }: { items: GalleryItem[] }) {
         {filtered.map((item) => {
           const Icon = iconMap[item.icon] || Layout;
           return (
-            <button
+            <article
               key={item.id}
-              onClick={() => setSelected(item)}
               className="group relative overflow-hidden rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
-              <div
-                className="aspect-[4/3] flex flex-col items-center justify-center gap-3 p-6 transition-transform duration-300 group-hover:scale-105"
-                style={{
-                  background: `linear-gradient(135deg, ${item.gradients[0]}, ${item.gradients[1]})`,
-                }}
+              <button
+                onClick={() => setSelected(item)}
+                className="w-full text-left"
+                aria-label={`${item.title} — открыть в увеличенном виде`}
               >
-                <Icon className="h-10 w-10 text-foreground/60" />
-                <span className="text-sm font-medium text-center text-foreground/80 leading-snug">
-                  {item.title}
-                </span>
-              </div>
-              <div className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/5" />
-            </button>
+                <div
+                  className="aspect-[4/3] flex flex-col items-center justify-center gap-3 p-6 transition-transform duration-300 group-hover:scale-105"
+                  style={{
+                    background: `linear-gradient(135deg, ${item.gradients[0]}, ${item.gradients[1]})`,
+                  }}
+                >
+                  <Icon
+                    className="h-10 w-10 text-foreground/60"
+                    aria-hidden="true"
+                  />
+                  <span className="text-sm font-medium text-center text-foreground/80 leading-snug">
+                    {item.title}
+                  </span>
+                </div>
+                <div className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/5" />
+              </button>
+            </article>
           );
         })}
       </div>
@@ -113,7 +126,12 @@ export function PortfolioGallery({ items }: { items: GalleryItem[] }) {
             >
               {(() => {
                 const Icon = iconMap[selected.icon] || Layout;
-                return <Icon className="h-20 w-20 text-foreground/40" />;
+                return (
+                  <Icon
+                    className="h-20 w-20 text-foreground/40"
+                    aria-hidden="true"
+                  />
+                );
               })()}
               <DialogTitle className="text-xl text-center text-foreground/80">
                 {selected.title}
