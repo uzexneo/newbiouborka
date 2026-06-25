@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ServiceCardsSection } from "@/components/service-cards-section";
+import { ContactsSection } from "@/components/contacts-section";
 import {
   Leaf,
   Sparkles,
@@ -294,6 +295,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <ContactsSection />
     </>
   );
 }

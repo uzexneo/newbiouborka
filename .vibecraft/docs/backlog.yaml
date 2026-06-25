@@ -112,8 +112,16 @@ tasks:
     depends_on:
       - task-001
     related_feature: Контакты и соцсети
-    status: pending
-    summary: null
+    status: completed
+    summary: >-
+      Создана секция «Контакты» на главной странице (id="contacts") с
+      кликабельным номером телефона (+998 90 123-45-67), ссылками на Instagram и
+      Telegram (открываются в новой вкладке), email, и формой обратной связи
+      (имя, телефон, сообщение). Форма отправляет POST-запрос на
+      /api/feedback (zod-валидация), при успехе показывает toast-подтверждение.
+      Основные файлы: components/contacts-section.tsx (клиентский компонент с
+      формой), app/api/feedback/route.ts (API-маршрут), app/page.tsx
+      (подключение секции).
   - id: task-006
     phase: mvp
     title: Галерея работ (портфолио)
