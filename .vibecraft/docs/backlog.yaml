@@ -22,8 +22,14 @@ tasks:
       - Есть подвал с контактами
     depends_on: []
     related_feature: Каталог услуг и цены
-    status: pending
-    summary: null
+    status: completed
+    summary: >-
+      Создана главная страница BIOUBORKA.UZ с приветственным блоком (герой-секция
+      с Leaf-иконкой, названием компании, теглайном и CTA), тремя карточками
+      преимуществ биоуборки, шапкой с логотипом и навигацией (Главная, Услуги, О
+      нас, Контакты), а также подвалом с контактами (телефон, email, Instagram,
+      Telegram) и кратким описанием компании. Основные файлы: app/layout.tsx
+      (шапка и подвал), app/page.tsx (основной контент).
   - id: task-002
     phase: mvp
     title: Каталог услуг с ценами
@@ -93,7 +99,8 @@ tasks:
   - id: task-006
     phase: mvp
     title: Галерея работ (портфолио)
-    description: Создать галерею с фотографиями выполненных работ. Фото отображаются
+    description:
+      Создать галерею с фотографиями выполненных работ. Фото отображаются
       в сетке, при нажатии открываются в увеличенном виде. Данные пока
       статические.
     priority: medium
@@ -109,7 +116,8 @@ tasks:
   - id: task-007
     phase: mvp
     title: SEO-оптимизация
-    description: "Настроить SEO: правильные meta-теги (title, description, keywords)
+    description:
+      "Настроить SEO: правильные meta-теги (title, description, keywords)
       для каждой страницы, Open Graph разметка для соцсетей, семантическая
       HTML-структура, alt-теги для изображений, robots.txt, sitemap.xml."
     priority: medium

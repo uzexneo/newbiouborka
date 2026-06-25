@@ -1,30 +1,99 @@
 import Link from "next/link";
-import { Sparkles, ArrowRight } from "lucide-react";
+import { Leaf, Sparkles, ShieldCheck, Wind, ArrowRight } from "lucide-react";
+
+const benefits = [
+  {
+    icon: ShieldCheck,
+    title: "Безопасные средства",
+    description:
+      "Только сертифицированные био-средства без хлора и агрессивной химии",
+  },
+  {
+    icon: Wind,
+    title: "Гипоаллергенно",
+    description: "Уборка безопасна для детей, аллергиков и домашних животных",
+  },
+  {
+    icon: Sparkles,
+    title: "Глубокое очищение",
+    description: "Профессиональный подход к чистоте каждого уголка вашего дома",
+  },
+];
 
 export default function HomePage() {
   return (
-    <div className="min-h-[calc(100vh-9rem)] flex items-center justify-center px-4 py-16">
-      <div className="max-w-xl w-full text-center space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
-        <div className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10">
-          <Sparkles className="h-7 w-7 text-primary" />
+    <>
+      <section className="relative overflow-hidden">
+        <div className="pattern-grid absolute inset-0 opacity-40" />
+        <div className="gradient-hero-light absolute inset-0" />
+        <div className="relative container mx-auto px-4 py-20 sm:py-28 lg:py-36">
+          <div className="max-w-2xl mx-auto text-center space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+            <div className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10">
+              <Leaf className="h-8 w-8 text-primary" />
+            </div>
+            <div className="space-y-4">
+              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
+                Чистота, которая
+                <br />
+                <span className="text-primary">заботится о вас</span>
+              </h1>
+              <p className="text-lg text-muted-foreground max-w-lg mx-auto">
+                BIOUBORKA.UZ — профессиональная экологичная уборка квартир и
+                домов в Ташкенте. Безопасно для вас и природы.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-4">
+              <Link
+                href="#services"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-6 py-2.5 text-sm font-medium text-primary-foreground shadow-xs transition-all hover:bg-primary/90"
+              >
+                Наши услуги
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="#contacts"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-6 py-2.5 text-sm font-medium transition-all hover:bg-muted"
+              >
+                Связаться с нами
+              </Link>
+            </div>
+          </div>
         </div>
-        <div className="space-y-3">
-          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-            Здесь будет ваш сервис
-          </h1>
-          <p className="text-lg text-muted-foreground">
-            Опишите, что нужно построить, — и через несколько минут вы увидите
-            рабочий прототип на этом месте.
-          </p>
+      </section>
+
+      <section className="container mx-auto px-4 py-16 sm:py-20">
+        <div className="max-w-5xl mx-auto">
+          <div className="text-center space-y-3 mb-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              Почему биоуборка?
+            </h2>
+            <p className="text-muted-foreground max-w-md mx-auto">
+              Мы используем экологичные средства, которые эффективно очищают и
+              полностью безопасны для здоровья.
+            </p>
+          </div>
+          <div className="grid gap-6 sm:grid-cols-3">
+            {benefits.map((benefit, i) => {
+              const Icon = benefit.icon;
+              return (
+                <div
+                  key={benefit.title}
+                  className="card-hover rounded-xl border bg-card p-6 space-y-3 animate-in fade-in slide-in-from-bottom-4 duration-500"
+                  style={{ animationDelay: `${i * 100}ms` }}
+                >
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                    <Icon className="h-5 w-5 text-primary" />
+                  </div>
+                  <h3 className="font-semibold">{benefit.title}</h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    {benefit.description}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
         </div>
-        <Link
-          href="/demo"
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
-        >
-          Посмотреть демо
-          <ArrowRight className="h-3.5 w-3.5" />
-        </Link>
-      </div>
-    </div>
+      </section>
+    </>
   );
 }
