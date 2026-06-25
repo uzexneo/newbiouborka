@@ -68,8 +68,13 @@ tasks:
     depends_on:
       - task-002
     related_feature: Онлайн-заявка / запись
-    status: pending
-    summary: null
+    status: completed
+    summary: >-
+      Создана модальная форма заказа (components/order-form-modal.tsx) с полями:
+      имя, телефон, выбор услуги (Select), дата, время, адрес, комментарий.
+      Форма открывается по кнопке «Заказать» на карточке услуги с предвыбором
+      услуги (components/service-cards-section.tsx). Валидация через zod,
+      уведомление об успехе через sonner toast. Данные сохраняются в localStorage.
   - id: task-004
     phase: mvp
     title: Блок «О компании» и преимущества
