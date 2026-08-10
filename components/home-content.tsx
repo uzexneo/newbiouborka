@@ -15,20 +15,24 @@ export function HomeContent() {
   return (
     <>
       <section className="relative overflow-hidden">
-        <div className="pattern-grid absolute inset-0 opacity-40" />
-        <div className="gradient-hero-light absolute inset-0" />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-cover bg-center"
+          style={{ backgroundImage: "url('/assets/hero-cleaning.png')" }}
+        />
+        <div aria-hidden="true" className="absolute inset-0 bg-black/60" />
         <div className="relative container mx-auto px-4 py-20 sm:py-28 lg:py-36">
           <div className="max-w-2xl mx-auto text-center space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-            <div className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10">
-              <Leaf className="h-8 w-8 text-primary" />
+            <div className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-white/10">
+              <Leaf className="h-8 w-8 text-green-300" />
             </div>
             <div className="space-y-4">
-              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
+              <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
                 {t("hero.title1")}
                 <br />
-                <span className="text-primary">{t("hero.title2")}</span>
+                <span className="text-green-300">{t("hero.title2")}</span>
               </h1>
-              <p className="text-lg text-muted-foreground max-w-lg mx-auto">
+              <p className="text-lg text-white/85 max-w-lg mx-auto">
                 {t("hero.subtitle")}
               </p>
             </div>
