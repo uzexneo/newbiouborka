@@ -46,8 +46,7 @@ tasks:
       - task-001
     related_feature: Каталог услуг и цены
     status: completed
-    summary:
-      "Добавлен блок «Наши услуги» на главную страницу (app/page.tsx:139–180)
+    summary: "Добавлен блок «Наши услуги» на главную страницу (app/page.tsx:139–180)
       с четырьмя карточками: уборка квартир, химчистка мебели, уборка после
       ремонта, поддерживающая уборка. У каждой карточки — иконка, название,
       описание, цена и кнопка «Заказать». Сетка адаптивная: 1 колонка на
@@ -90,8 +89,7 @@ tasks:
       - task-001
     related_feature: О компании и преимущества
     status: completed
-    summary:
-      'На главную страницу добавлен блок «О компании» (id="about") с историей
+    summary: 'На главную страницу добавлен блок «О компании» (id="about") с историей
       компании и тремя карточками ценностей (забота о здоровье, профессиональная
       команда, гарантия качества), а также блок «Отзывы клиентов» с четырьмя
       статическими отзывами от жителей разных районов Ташкента, рейтингом
@@ -124,8 +122,7 @@ tasks:
   - id: task-006
     phase: mvp
     title: Галерея работ (портфолио)
-    description:
-      Создать галерею с фотографиями выполненных работ. Фото отображаются
+    description: Создать галерею с фотографиями выполненных работ. Фото отображаются
       в сетке, при нажатии открываются в увеличенном виде. Данные пока
       статические.
     priority: medium
@@ -137,8 +134,7 @@ tasks:
       - task-001
     related_feature: Портфолио / галерея работ
     status: completed
-    summary:
-      'Создана секция «Наши работы» на главной странице (id="portfolio") с
+    summary: 'Создана секция «Наши работы» на главной странице (id="portfolio") с
       сеткой из 12 фото-заглушек (градиенты с иконками), фильтрацией по
       категориям (Все, Квартиры, Мебель, Офисы, После ремонта) и лайтбоксом на
       основе shadcn Dialog. Сетка адаптивная: 1 колонка на мобильных, 2 на
@@ -149,8 +145,7 @@ tasks:
   - id: task-007
     phase: mvp
     title: SEO-оптимизация
-    description:
-      "Настроить SEO: правильные meta-теги (title, description, keywords)
+    description: "Настроить SEO: правильные meta-теги (title, description, keywords)
       для каждой страницы, Open Graph разметка для соцсетей, семантическая
       HTML-структура, alt-теги для изображений, robots.txt, sitemap.xml."
     priority: medium
@@ -168,8 +163,7 @@ tasks:
       - task-006
     related_feature: Каталог услуг и цены
     status: completed
-    summary:
-      "Настроена SEO-оптимизация: в app/layout.tsx добавлены metadataBase,
+    summary: "Настроена SEO-оптимизация: в app/layout.tsx добавлены metadataBase,
       Open Graph (locale ru_UZ, type website, siteName), Twitter card, keywords
       (14 целевых слов), canonical URL и title-шаблон. Главная страница в
       app/page.tsx получила уникальный title/description с переопределением OG.
@@ -193,15 +187,15 @@ tasks:
       - task-001
     related_feature: Мультиязычность (RU / UZ-Krill / UZ-Latin)
     status: completed
-    summary: >-
-      Создана система мультиязычности: конфиг локалей и словари в
+    summary: "Создана система мультиязычности: конфиг локалей и словари в
       lib/i18n/config.ts и lib/i18n/translations.ts (RU, узбекский кириллицей,
-      узбекский латиницей), клиентский LanguageProvider (lib/i18n/language-provider.tsx)
-      с сохранением выбора в localStorage (ключ biouborka.locale) и сменой
-      атрибута html lang. В шапку добавлен переключатель языка
-      (components/language-switcher.tsx на базе shadcn Select), навигация
-      переведена через клиентский components/header-nav.tsx. Выбор языка
-      сохраняется при перезагрузке. typecheck, lint, build проходят без ошибок.
+      узбекский латиницей), клиентский LanguageProvider
+      (lib/i18n/language-provider.tsx) с сохранением выбора в localStorage (ключ
+      biouborka.locale) и сменой атрибута html lang. В шапку добавлен
+      переключатель языка (components/language-switcher.tsx на базе shadcn
+      Select), навигация переведена через клиентский components/header-nav.tsx.
+      Выбор языка сохраняется при перезагрузке. typecheck, lint, build проходят
+      без ошибок."
   - id: task-009
     phase: mvp
     title: Перевод контента на три языка
@@ -218,16 +212,15 @@ tasks:
       - task-008
     related_feature: Мультиязычность (RU / UZ-Krill / UZ-Latin)
     status: completed
-    summary: >-
-      Весь видимый контент сайта переведён на три языка (русский, узбекский
-      кириллицей, узбекский латиницей). Словарь расширен в lib/i18n/translations.ts
-      (герой, преимущества, услуги, «О компании», ценности, отзывы, галерея,
-      контакты, формы, валидация, тосты, футер). Добавлены lib/i18n/content.ts
-      (метаданные контента) и клиентские компоненты components/home-content.tsx и
-      components/site-footer.tsx; все секции и формы читают переводы через
-      useLanguage(). Галерея и категории, а также сообщения валидации форм
-      переведены. При смене языка не остаётся текстов на старом языке. typecheck,
-      lint, build проходят без ошибок.
+    summary: Весь видимый контент сайта переведён на три языка (русский, узбекский
+      кириллицей, узбекский латиницей). Словарь расширен в
+      lib/i18n/translations.ts (герой, преимущества, услуги, «О компании»,
+      ценности, отзывы, галерея, контакты, формы, валидация, тосты, футер).
+      Добавлены lib/i18n/content.ts (метаданные контента) и клиентские
+      компоненты components/home-content.tsx и components/site-footer.tsx; все
+      секции и формы читают переводы через useLanguage(). Галерея и категории, а
+      также сообщения валидации форм переведены. При смене языка не остаётся
+      текстов на старом языке. typecheck, lint, build проходят без ошибок.
   - id: task-010
     phase: mvp
     title: SEO-теги для трёх языков
@@ -244,12 +237,29 @@ tasks:
       - task-009
     related_feature: Мультиязычность (RU / UZ-Krill / UZ-Latin)
     status: completed
-    summary: >-
-      Настроены локализованные SEO-теги для трёх языков (ru, uzKrill, uzLatin).
-      Добавлен конфиг lib/i18n/seo.ts с per-language htmlLang, ogLocale, title и
-      description, а также клиентский апдейтера мета-тегов
+    summary: Настроены локализованные SEO-теги для трёх языков (ru, uzKrill,
+      uzLatin). Добавлен конфиг lib/i18n/seo.ts с per-language htmlLang,
+      ogLocale, title и description, а также клиентский апдейтера мета-тегов
       components/seo-meta-updater.tsx, подключённый в app/layout.tsx внутри
       LanguageProvider. При переключении языка динамически обновляются
       document.title, meta description, OG-теги (og:title, og:description,
       og:locale) и атрибут lang у <html>. SSR-базлайн остаётся русским. Все
       критерии приёмки выполнены; typecheck, lint и build проходят без ошибок.
+  - id: task-011
+    phase: mvp
+    title: Обновить цветовую схему сайта на зелёно-белую
+    description: "Заменить текущую цветовую схему сайта на сочетание зелёного и
+      белого цветов, как на старом сайте biouborka.uz. Обновить: фоновые цвета,
+      акцентные цвета кнопок, карточек услуг, герой-секции, подвала, шапки
+      сайта, иконок и всех интерактивных элементов."
+    priority: high
+    acceptance_criteria:
+      - Основные элементы сайта используют зелёный и белый цвета
+      - Кнопки, карточки, иконки и акценты соответствуют зелёно-белой гамме
+      - Цветовая схема выглядит согласованно на всех секциях сайта
+      - Сайт сохраняет читаемость и контрастность
+    depends_on:
+      - task-009
+    related_feature: Каталог услуг и цены
+    status: pending
+    summary: null
