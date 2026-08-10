@@ -8,6 +8,7 @@ import { BridgeProvider } from "@/components/bridge-provider";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { HeaderNav } from "@/components/header-nav";
 import { LanguageProvider } from "@/lib/i18n/language-provider";
+import { SeoMetaUpdater } from "@/components/seo-meta-updater";
 import { SiteFooter } from "@/components/site-footer";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -65,6 +66,7 @@ export default function RootLayout({
       <body className="antialiased min-h-screen bg-background flex flex-col">
         <BridgeProvider />
         <LanguageProvider>
+          <SeoMetaUpdater />
           <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md">
             <div className="container mx-auto px-4 h-14 flex items-center justify-between gap-4">
               <Link

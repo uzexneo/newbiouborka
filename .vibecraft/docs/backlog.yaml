@@ -243,5 +243,13 @@ tasks:
       - task-008
       - task-009
     related_feature: Мультиязычность (RU / UZ-Krill / UZ-Latin)
-    status: pending
-    summary: null
+    status: completed
+    summary: >-
+      Настроены локализованные SEO-теги для трёх языков (ru, uzKrill, uzLatin).
+      Добавлен конфиг lib/i18n/seo.ts с per-language htmlLang, ogLocale, title и
+      description, а также клиентский апдейтера мета-тегов
+      components/seo-meta-updater.tsx, подключённый в app/layout.tsx внутри
+      LanguageProvider. При переключении языка динамически обновляются
+      document.title, meta description, OG-теги (og:title, og:description,
+      og:locale) и атрибут lang у <html>. SSR-базлайн остаётся русским. Все
+      критерии приёмки выполнены; typecheck, lint и build проходят без ошибок.
