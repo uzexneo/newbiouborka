@@ -13,16 +13,26 @@ import {
   FieldLabel,
   FieldError,
 } from "@/components/ui/field";
+import { useLanguage } from "@/lib/i18n/language-provider";
 
-const feedbackSchema = z.object({
-  name: z.string().min(1, "Введите имя").max(100),
-  phone: z.string().min(1, "Введите телефон").max(30),
-  message: z.string().min(1, "Введите сообщение").max(2000),
-});
+interface ValidationMessages {
+  name: string;
+  phone: string;
+  message: string;
+}
 
-type FeedbackFormData = z.infer<typeof feedbackSchema>;
+function buildSchema(messages: ValidationMessages) {
+  return z.object({
+    name: z.string().min(1, messages.name).max(100),
+    phone: z.string().min(1, messages.phone).max(30),
+    message: z.string().min(1, messages.message).max(2000),
+  });
+}
+
+type FeedbackFormData = z.infer<ReturnType<typeof buildSchema>>;
 
 export function ContactsSection() {
+  const { t } = useLanguage();
   const [formData, setFormData] = useState<FeedbackFormData>({
     name: "",
     phone: "",
@@ -42,7 +52,13 @@ export function ContactsSection() {
     e.preventDefault();
     setIsSubmitting(true);
 
-    const result = feedbackSchema.safeParse(formData);
+    const schema = buildSchema({
+      name: t("validate.name"),
+      phone: t("validate.phone"),
+      message: t("validate.message"),
+    });
+
+    const result = schema.safeParse(formData);
     if (!result.success) {
       const fieldErrors: Partial<Record<keyof FeedbackFormData, string>> = {};
       for (const issue of result.error.issues) {
@@ -64,16 +80,14 @@ export function ContactsSection() {
       });
 
       if (!response.ok) {
-        throw new Error("Ошибка сервера");
+        throw new Error("Request failed");
       }
 
-      toast.success(
-        "Сообщение отправлено! Мы свяжемся с вами в ближайшее время."
-      );
+      toast.success(t("feedback.success"));
       setFormData({ name: "", phone: "", message: "" });
       setErrors({});
     } catch {
-      toast.error("Не удалось отправить сообщение. Попробуйте позже.");
+      toast.error(t("feedback.error"));
     } finally {
       setIsSubmitting(false);
     }
@@ -85,17 +99,19 @@ export function ContactsSection() {
         <div className="max-w-5xl mx-auto">
           <div className="text-center space-y-3 mb-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
             <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-              Контакты
+              {t("contacts.heading")}
             </h2>
             <p className="text-muted-foreground max-w-md mx-auto">
-              Свяжитесь с нами любым удобным способом
+              {t("contacts.subheading")}
             </p>
           </div>
 
           <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
             <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
               <div className="space-y-6">
-                <h3 className="text-lg font-semibold">Контактная информация</h3>
+                <h3 className="text-lg font-semibold">
+                  {t("contacts.infoHeading")}
+                </h3>
                 <div className="space-y-4">
                   <a
                     href="tel:+998901234567"
@@ -109,7 +125,7 @@ export function ContactsSection() {
                         +998 90 123-45-67
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        Звоните с 9:00 до 21:00
+                        {t("contacts.callHours")}
                       </p>
                     </div>
                   </a>
@@ -126,7 +142,7 @@ export function ContactsSection() {
                         info@biouborka.uz
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        Напишите нам на почту
+                        {t("contacts.emailHint")}
                       </p>
                     </div>
                   </a>
@@ -134,7 +150,9 @@ export function ContactsSection() {
               </div>
 
               <div className="space-y-4">
-                <h3 className="text-lg font-semibold">Мы в соцсетях</h3>
+                <h3 className="text-lg font-semibold">
+                  {t("contacts.socialsHeading")}
+                </h3>
                 <div className="flex gap-4">
                   <a
                     href="https://instagram.com/biouborka.uz"
@@ -162,14 +180,16 @@ export function ContactsSection() {
               <div className="rounded-xl border bg-card p-6 sm:p-8">
                 <div className="flex items-center gap-2 mb-6">
                   <MessageSquare className="h-5 w-5 text-primary" />
-                  <h3 className="text-lg font-semibold">Обратная связь</h3>
+                  <h3 className="text-lg font-semibold">
+                    {t("contacts.feedbackHeading")}
+                  </h3>
                 </div>
                 <form onSubmit={handleSubmit}>
                   <FieldGroup>
                     <Field>
-                      <FieldLabel>Имя</FieldLabel>
+                      <FieldLabel>{t("field.name")}</FieldLabel>
                       <Input
-                        placeholder="Ваше имя"
+                        placeholder={t("field.namePlaceholder")}
                         value={formData.name}
                         onChange={(e) => handleChange("name", e.target.value)}
                         aria-invalid={!!errors.name}
@@ -178,9 +198,9 @@ export function ContactsSection() {
                     </Field>
 
                     <Field>
-                      <FieldLabel>Телефон</FieldLabel>
+                      <FieldLabel>{t("field.phone")}</FieldLabel>
                       <Input
-                        placeholder="+998 90 123-45-67"
+                        placeholder={t("field.phonePlaceholder")}
                         value={formData.phone}
                         onChange={(e) => handleChange("phone", e.target.value)}
                         aria-invalid={!!errors.phone}
@@ -189,9 +209,9 @@ export function ContactsSection() {
                     </Field>
 
                     <Field>
-                      <FieldLabel>Сообщение</FieldLabel>
+                      <FieldLabel>{t("field.message")}</FieldLabel>
                       <Textarea
-                        placeholder="Ваш вопрос или пожелание"
+                        placeholder={t("field.messagePlaceholder")}
                         value={formData.message}
                         onChange={(e) =>
                           handleChange("message", e.target.value)
@@ -209,7 +229,7 @@ export function ContactsSection() {
                       className="w-full"
                       disabled={isSubmitting}
                     >
-                      {isSubmitting ? "Отправка..." : "Отправить"}
+                      {isSubmitting ? t("field.submitting") : t("field.submit")}
                     </Button>
                   </FieldGroup>
                 </form>

@@ -3,11 +3,12 @@ import Link from "next/link";
 import "./globals.css";
 import { Geist } from "next/font/google";
 import { cn } from "@/lib/utils";
-import { Leaf, Phone, Mail, Camera, Send } from "lucide-react";
+import { Leaf } from "lucide-react";
 import { BridgeProvider } from "@/components/bridge-provider";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { HeaderNav } from "@/components/header-nav";
 import { LanguageProvider } from "@/lib/i18n/language-provider";
+import { SiteFooter } from "@/components/site-footer";
 import { Toaster } from "@/components/ui/sonner";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
@@ -82,68 +83,7 @@ export default function RootLayout({
             </div>
           </header>
           <main className="flex-1">{children}</main>
-          <footer className="border-t">
-            <div className="container mx-auto px-4 py-8 grid gap-6 sm:grid-cols-3">
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 text-sm font-semibold">
-                  <Leaf className="h-4 w-4 text-primary" />
-                  {appName}
-                </div>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  Профессиональная биоуборка в Ташкенте.
-                  <br />
-                  Чистота без вреда для здоровья.
-                </p>
-              </div>
-              <div className="space-y-2">
-                <h3 className="text-sm font-medium">Контакты</h3>
-                <div className="space-y-1.5">
-                  <a
-                    href="tel:+998901234567"
-                    className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    <Phone className="h-3.5 w-3.5" />
-                    +998 90 123-45-67
-                  </a>
-                  <a
-                    href="mailto:info@biouborka.uz"
-                    className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    <Mail className="h-3.5 w-3.5" />
-                    info@biouborka.uz
-                  </a>
-                </div>
-              </div>
-              <div className="space-y-2">
-                <h3 className="text-sm font-medium">Мы в соцсетях</h3>
-                <div className="flex gap-3">
-                  <a
-                    href="https://instagram.com/biouborka.uz"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    <Camera className="h-3.5 w-3.5" />
-                    Instagram
-                  </a>
-                  <a
-                    href="https://t.me/biouborka_uz"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    <Send className="h-3.5 w-3.5" />
-                    Telegram
-                  </a>
-                </div>
-              </div>
-            </div>
-            <div className="border-t">
-              <div className="container mx-auto px-4 py-4 text-center text-xs text-muted-foreground">
-                © {new Date().getFullYear()} {appName}. Все права защищены.
-              </div>
-            </div>
-          </footer>
+          <SiteFooter />
           <Toaster richColors position="top-right" />
         </LanguageProvider>
       </body>

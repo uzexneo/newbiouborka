@@ -26,25 +26,31 @@ import {
   FieldLabel,
   FieldError,
 } from "@/components/ui/field";
+import { useLanguage } from "@/lib/i18n/language-provider";
+import { SERVICES } from "@/lib/i18n/content";
 
-const services = [
-  { title: "Уборка квартир" },
-  { title: "Химчистка мебели" },
-  { title: "Уборка после ремонта" },
-  { title: "Поддерживающая уборка" },
-];
+interface ValidationMessages {
+  name: string;
+  phone: string;
+  service: string;
+  date: string;
+  time: string;
+  address: string;
+}
 
-const orderSchema = z.object({
-  name: z.string().min(1, "Введите имя"),
-  phone: z.string().min(1, "Введите телефон"),
-  service: z.string().min(1, "Выберите услугу"),
-  date: z.string().min(1, "Выберите дату"),
-  time: z.string().min(1, "Выберите время"),
-  address: z.string().min(1, "Введите адрес"),
-  comment: z.string().optional(),
-});
+function buildSchema(messages: ValidationMessages) {
+  return z.object({
+    name: z.string().min(1, messages.name),
+    phone: z.string().min(1, messages.phone),
+    service: z.string().min(1, messages.service),
+    date: z.string().min(1, messages.date),
+    time: z.string().min(1, messages.time),
+    address: z.string().min(1, messages.address),
+    comment: z.string().optional(),
+  });
+}
 
-type OrderFormData = z.infer<typeof orderSchema>;
+type OrderFormData = z.infer<ReturnType<typeof buildSchema>>;
 
 interface OrderFormModalProps {
   open: boolean;
@@ -57,6 +63,7 @@ export function OrderFormModal({
   onOpenChange,
   preselectedService,
 }: OrderFormModalProps) {
+  const { t } = useLanguage();
   const [formData, setFormData] = useState<OrderFormData>({
     name: "",
     phone: "",
@@ -83,7 +90,16 @@ export function OrderFormModal({
     e.preventDefault();
     setIsSubmitting(true);
 
-    const result = orderSchema.safeParse(formData);
+    const schema = buildSchema({
+      name: t("validate.name"),
+      phone: t("validate.phone"),
+      service: t("order.validate.service"),
+      date: t("order.validate.date"),
+      time: t("order.validate.time"),
+      address: t("order.validate.address"),
+    });
+
+    const result = schema.safeParse(formData);
     if (!result.success) {
       const fieldErrors: Partial<Record<keyof OrderFormData, string>> = {};
       for (const issue of result.error.issues) {
@@ -117,24 +133,22 @@ export function OrderFormModal({
     });
     setErrors({});
     onOpenChange(false);
-    toast.success("Заявка отправлена! Мы свяжемся с вами в ближайшее время.");
+    toast.success(t("order.success"));
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Оставить заявку</DialogTitle>
-          <DialogDescription>
-            Заполните форму, и мы свяжемся с вами для уточнения деталей.
-          </DialogDescription>
+          <DialogTitle>{t("order.title")}</DialogTitle>
+          <DialogDescription>{t("order.description")}</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit}>
           <FieldGroup>
             <Field>
-              <FieldLabel>Имя</FieldLabel>
+              <FieldLabel>{t("field.name")}</FieldLabel>
               <Input
-                placeholder="Ваше имя"
+                placeholder={t("field.namePlaceholder")}
                 value={formData.name}
                 onChange={(e) => handleChange("name", e.target.value)}
                 aria-invalid={!!errors.name}
@@ -143,9 +157,9 @@ export function OrderFormModal({
             </Field>
 
             <Field>
-              <FieldLabel>Телефон</FieldLabel>
+              <FieldLabel>{t("field.phone")}</FieldLabel>
               <Input
-                placeholder="+998 90 123-45-67"
+                placeholder={t("field.phonePlaceholder")}
                 value={formData.phone}
                 onChange={(e) => handleChange("phone", e.target.value)}
                 aria-invalid={!!errors.phone}
@@ -154,18 +168,20 @@ export function OrderFormModal({
             </Field>
 
             <Field>
-              <FieldLabel>Услуга</FieldLabel>
+              <FieldLabel>{t("order.fieldService")}</FieldLabel>
               <Select
                 value={formData.service}
                 onValueChange={(value) => handleChange("service", value ?? "")}
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Выберите услугу" />
+                  <SelectValue
+                    placeholder={t("order.fieldServicePlaceholder")}
+                  />
                 </SelectTrigger>
                 <SelectContent>
-                  {services.map((service) => (
-                    <SelectItem key={service.title} value={service.title}>
-                      {service.title}
+                  {SERVICES.map((service) => (
+                    <SelectItem key={service.id} value={service.id}>
+                      {t(service.titleKey)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -175,7 +191,7 @@ export function OrderFormModal({
 
             <div className="flex gap-3">
               <Field className="flex-1">
-                <FieldLabel>Дата</FieldLabel>
+                <FieldLabel>{t("order.fieldDate")}</FieldLabel>
                 <Input
                   type="date"
                   value={formData.date}
@@ -186,7 +202,7 @@ export function OrderFormModal({
               </Field>
 
               <Field className="flex-1">
-                <FieldLabel>Время</FieldLabel>
+                <FieldLabel>{t("order.fieldTime")}</FieldLabel>
                 <Input
                   type="time"
                   value={formData.time}
@@ -198,9 +214,9 @@ export function OrderFormModal({
             </div>
 
             <Field>
-              <FieldLabel>Адрес</FieldLabel>
+              <FieldLabel>{t("order.fieldAddress")}</FieldLabel>
               <Input
-                placeholder="г. Ташкент, ул. ..."
+                placeholder={t("order.fieldAddressPlaceholder")}
                 value={formData.address}
                 onChange={(e) => handleChange("address", e.target.value)}
                 aria-invalid={!!errors.address}
@@ -209,16 +225,16 @@ export function OrderFormModal({
             </Field>
 
             <Field>
-              <FieldLabel>Комментарий</FieldLabel>
+              <FieldLabel>{t("order.fieldComment")}</FieldLabel>
               <Textarea
-                placeholder="Дополнительные пожелания"
+                placeholder={t("order.fieldCommentPlaceholder")}
                 value={formData.comment}
                 onChange={(e) => handleChange("comment", e.target.value)}
               />
             </Field>
 
             <Button type="submit" className="w-full" disabled={isSubmitting}>
-              {isSubmitting ? "Отправка..." : "Отправить заявку"}
+              {isSubmitting ? t("order.submitting") : t("order.submit")}
             </Button>
           </FieldGroup>
         </form>

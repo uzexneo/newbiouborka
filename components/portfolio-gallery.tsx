@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/lib/i18n/language-provider";
+import { categoryKey, galleryTitleKey } from "@/lib/i18n/content";
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   Sofa,
@@ -31,6 +33,7 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
 };
 
 export function PortfolioGallery({ items }: { items: GalleryItem[] }) {
+  const { t } = useLanguage();
   const [selected, setSelected] = useState<GalleryItem | null>(null);
   const [filter, setFilter] = useState("all");
 
@@ -42,21 +45,10 @@ export function PortfolioGallery({ items }: { items: GalleryItem[] }) {
       <div
         className="flex flex-wrap gap-2 justify-center mb-10"
         role="group"
-        aria-label="Фильтр по категориям"
+        aria-label={t("portfolio.filterAria")}
       >
         {["all", ...new Set(items.map((i) => i.category))].map((cat) => {
-          const label =
-            cat === "all"
-              ? "Все"
-              : cat === "apartment"
-                ? "Квартиры"
-                : cat === "furniture"
-                  ? "Мебель"
-                  : cat === "office"
-                    ? "Офисы"
-                    : cat === "after-renovation"
-                      ? "После ремонта"
-                      : cat;
+          const label = cat === "all" ? t("gallery.all") : t(categoryKey(cat));
           return (
             <button
               key={cat}
@@ -86,7 +78,9 @@ export function PortfolioGallery({ items }: { items: GalleryItem[] }) {
               <button
                 onClick={() => setSelected(item)}
                 className="w-full text-left"
-                aria-label={`${item.title} — открыть в увеличенном виде`}
+                aria-label={`${t(galleryTitleKey(item.id))}${t(
+                  "portfolio.openSuffix"
+                )}`}
               >
                 <div
                   className="aspect-[4/3] flex flex-col items-center justify-center gap-3 p-6 transition-transform duration-300 group-hover:scale-105"
@@ -99,7 +93,7 @@ export function PortfolioGallery({ items }: { items: GalleryItem[] }) {
                     aria-hidden="true"
                   />
                   <span className="text-sm font-medium text-center text-foreground/80 leading-snug">
-                    {item.title}
+                    {t(galleryTitleKey(item.id))}
                   </span>
                 </div>
                 <div className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/5" />
@@ -134,13 +128,13 @@ export function PortfolioGallery({ items }: { items: GalleryItem[] }) {
                 );
               })()}
               <DialogTitle className="text-xl text-center text-foreground/80">
-                {selected.title}
+                {t(galleryTitleKey(selected.id))}
               </DialogTitle>
             </div>
             <button
               onClick={() => setSelected(null)}
               className="absolute top-3 right-3 rounded-full bg-background/80 p-1.5 text-muted-foreground hover:text-foreground transition-colors"
-              aria-label="Закрыть"
+              aria-label={t("portfolio.close")}
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
