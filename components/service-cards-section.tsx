@@ -115,11 +115,13 @@ export function ServiceCardsSection() {
         </div>
       </section>
 
-      <OrderFormModal
-        open={modalOpen}
-        onOpenChange={setModalOpen}
-        preselectedService={selectedService}
-      />
+      {modalOpen && (
+        <OrderFormModal
+          open={modalOpen}
+          onOpenChange={setModalOpen}
+          preselectedService={selectedService}
+        />
+      )}
     </>
   );
 }
