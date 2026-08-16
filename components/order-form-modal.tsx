@@ -27,7 +27,7 @@ import {
   FieldError,
 } from "@/components/ui/field";
 import { useLanguage } from "@/lib/i18n/language-provider";
-import { SERVICES } from "@/lib/i18n/content";
+import { ALL_SERVICES } from "@/lib/i18n/content";
 
 interface ValidationMessages {
   name: string;
@@ -179,7 +179,7 @@ export function OrderFormModal({
                   />
                 </SelectTrigger>
                 <SelectContent>
-                  {SERVICES.map((service) => (
+                  {ALL_SERVICES.map((service) => (
                     <SelectItem key={service.id} value={service.id}>
                       {t(service.titleKey)}
                     </SelectItem>

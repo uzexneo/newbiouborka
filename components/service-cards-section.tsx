@@ -2,18 +2,34 @@
 
 import { useState } from "react";
 import { OrderFormModal } from "@/components/order-form-modal";
-import { Home, Sofa, Hammer, RefreshCw } from "lucide-react";
+import {
+  Home,
+  Droplets,
+  Layers,
+  Sofa,
+  BedDouble,
+  Armchair,
+  Brush,
+  CookingPot,
+  Sparkles,
+  Info,
+} from "lucide-react";
 import { useLanguage } from "@/lib/i18n/language-provider";
-import { SERVICES } from "@/lib/i18n/content";
+import { SERVICE_CATEGORIES } from "@/lib/i18n/content";
 
 const iconMap: Record<
   string,
   React.ComponentType<React.SVGProps<SVGSVGElement>>
 > = {
   Home,
+  Droplets,
+  Layers,
   Sofa,
-  Hammer,
-  RefreshCw,
+  BedDouble,
+  Armchair,
+  Brush,
+  CookingPot,
+  Sparkles,
 };
 
 export function ServiceCardsSection() {
@@ -40,35 +56,61 @@ export function ServiceCardsSection() {
               {t("services.subheading")}
             </p>
           </div>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {SERVICES.map((service, i) => {
-              const Icon = iconMap[service.icon];
+
+          <div className="space-y-12">
+            {SERVICE_CATEGORIES.map((category) => {
+              const Icon = iconMap[category.icon];
               return (
-                <article
-                  key={service.id}
-                  className="card-hover rounded-xl border bg-card p-6 flex flex-col animate-in fade-in slide-in-from-bottom-4 duration-500"
-                  style={{ animationDelay: `${i * 100}ms` }}
+                <div
+                  key={category.id}
+                  className="animate-in fade-in slide-in-from-bottom-4 duration-500"
                 >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 mb-4">
-                    <Icon className="h-5 w-5 text-primary" />
+                  <div className="flex items-center gap-3 mb-5">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+                      <Icon className="h-5 w-5 text-primary" />
+                    </div>
+                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <h3 className="text-xl font-semibold tracking-tight sm:text-2xl">
+                        {t(category.titleKey)}
+                      </h3>
+                      <span className="text-sm font-medium text-primary">
+                        {t(category.noteKey)}
+                      </span>
+                    </div>
                   </div>
-                  <h3 className="font-semibold mb-2">{t(service.titleKey)}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed mb-4 flex-1">
-                    {t(service.descKey)}
-                  </p>
-                  <div className="text-lg font-bold text-primary mb-4">
-                    {t(service.priceKey)}
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {category.services.map((service, i) => (
+                      <article
+                        key={service.id}
+                        className="card-hover rounded-xl border bg-card p-5 flex flex-col gap-3 animate-in fade-in slide-in-from-bottom-4 duration-500"
+                        style={{ animationDelay: `${i * 60}ms` }}
+                      >
+                        <h4 className="font-medium leading-snug flex-1">
+                          {t(service.titleKey)}
+                        </h4>
+                        <div className="text-base font-bold text-primary">
+                          {t(service.priceKey)}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleOrderClick(service.id)}
+                          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-xs transition-all hover:bg-primary/90"
+                        >
+                          {t("services.orderButton")}
+                        </button>
+                      </article>
+                    ))}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleOrderClick(service.id)}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-xs transition-all hover:bg-primary/90"
-                  >
-                    {t("services.orderButton")}
-                  </button>
-                </article>
+                </div>
               );
             })}
+          </div>
+
+          <div className="mt-12 flex items-center justify-center gap-2 rounded-xl border border-dashed bg-muted/40 px-4 py-4 text-center">
+            <Info className="h-4 w-4 text-primary shrink-0" />
+            <p className="text-sm text-muted-foreground">
+              {t("services.minOrder")}
+            </p>
           </div>
         </div>
       </section>

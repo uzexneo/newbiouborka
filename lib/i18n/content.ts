@@ -2,44 +2,263 @@ import type { LucideIcon } from "lucide-react";
 import { ShieldCheck, Wind, Sparkles, Heart, Users, Award } from "lucide-react";
 import type { TranslationKey } from "./translations";
 
-export interface ServiceMeta {
+export interface ServiceItemMeta {
   id: string;
-  icon: string;
   titleKey: TranslationKey;
-  descKey: TranslationKey;
   priceKey: TranslationKey;
 }
 
-export const SERVICES: ServiceMeta[] = [
+export interface ServiceCategoryMeta {
+  id: string;
+  icon: string;
+  titleKey: TranslationKey;
+  noteKey: TranslationKey;
+  services: ServiceItemMeta[];
+}
+
+export const SERVICE_CATEGORIES: ServiceCategoryMeta[] = [
   {
-    id: "apartment",
+    id: "cleaning",
     icon: "Home",
-    titleKey: "services.0.title",
-    descKey: "services.0.desc",
-    priceKey: "services.0.price",
+    titleKey: "services.c0.title",
+    noteKey: "services.c0.note",
+    services: [
+      {
+        id: "cleaning-general",
+        titleKey: "services.c0.i0.title",
+        priceKey: "services.c0.i0.price",
+      },
+      {
+        id: "cleaning-disinfection",
+        titleKey: "services.c0.i1.title",
+        priceKey: "services.c0.i1.price",
+      },
+      {
+        id: "cleaning-renovation",
+        titleKey: "services.c0.i2.title",
+        priceKey: "services.c0.i2.price",
+      },
+      {
+        id: "cleaning-fire",
+        titleKey: "services.c0.i3.title",
+        priceKey: "services.c0.i3.price",
+      },
+      {
+        id: "cleaning-office",
+        titleKey: "services.c0.i4.title",
+        priceKey: "services.c0.i4.price",
+      },
+      {
+        id: "cleaning-territory",
+        titleKey: "services.c0.i5.title",
+        priceKey: "services.c0.i5.price",
+      },
+    ],
+  },
+  {
+    id: "windows",
+    icon: "Droplets",
+    titleKey: "services.c1.title",
+    noteKey: "services.c1.note",
+    services: [
+      {
+        id: "windows-windows",
+        titleKey: "services.c1.i0.title",
+        priceKey: "services.c1.i0.price",
+      },
+      {
+        id: "windows-balconies",
+        titleKey: "services.c1.i1.title",
+        priceKey: "services.c1.i1.price",
+      },
+      {
+        id: "windows-facades",
+        titleKey: "services.c1.i2.title",
+        priceKey: "services.c1.i2.price",
+      },
+      {
+        id: "windows-alpinism",
+        titleKey: "services.c1.i3.title",
+        priceKey: "services.c1.i3.price",
+      },
+      {
+        id: "windows-roofs",
+        titleKey: "services.c1.i4.title",
+        priceKey: "services.c1.i4.price",
+      },
+    ],
+  },
+  {
+    id: "carpets",
+    icon: "Layers",
+    titleKey: "services.c2.title",
+    noteKey: "services.c2.note",
+    services: [
+      {
+        id: "carpets-home",
+        titleKey: "services.c2.i0.title",
+        priceKey: "services.c2.i0.price",
+      },
+      {
+        id: "carpets-covering",
+        titleKey: "services.c2.i1.title",
+        priceKey: "services.c2.i1.price",
+      },
+    ],
   },
   {
     id: "furniture",
     icon: "Sofa",
-    titleKey: "services.1.title",
-    descKey: "services.1.desc",
-    priceKey: "services.1.price",
+    titleKey: "services.c3.title",
+    noteKey: "services.c3.note",
+    services: [
+      {
+        id: "furniture-sofa",
+        titleKey: "services.c3.i0.title",
+        priceKey: "services.c3.i0.price",
+      },
+      {
+        id: "furniture-armchair",
+        titleKey: "services.c3.i1.title",
+        priceKey: "services.c3.i1.price",
+      },
+      {
+        id: "furniture-office-chair",
+        titleKey: "services.c3.i2.title",
+        priceKey: "services.c3.i2.price",
+      },
+    ],
   },
   {
-    id: "renovation",
-    icon: "Hammer",
-    titleKey: "services.2.title",
-    descKey: "services.2.desc",
-    priceKey: "services.2.price",
+    id: "mattresses",
+    icon: "BedDouble",
+    titleKey: "services.c4.title",
+    noteKey: "services.c4.note",
+    services: [
+      {
+        id: "mattresses-single",
+        titleKey: "services.c4.i0.title",
+        priceKey: "services.c4.i0.price",
+      },
+      {
+        id: "mattresses-double",
+        titleKey: "services.c4.i1.title",
+        priceKey: "services.c4.i1.price",
+      },
+    ],
   },
   {
-    id: "maintenance",
-    icon: "RefreshCw",
-    titleKey: "services.3.title",
-    descKey: "services.3.desc",
-    priceKey: "services.3.price",
+    id: "leather",
+    icon: "Armchair",
+    titleKey: "services.c5.title",
+    noteKey: "services.c5.note",
+    services: [
+      {
+        id: "leather-sofa",
+        titleKey: "services.c5.i0.title",
+        priceKey: "services.c5.i0.price",
+      },
+      {
+        id: "leather-armchair",
+        titleKey: "services.c5.i1.title",
+        priceKey: "services.c5.i1.price",
+      },
+      {
+        id: "leather-chairs",
+        titleKey: "services.c5.i2.title",
+        priceKey: "services.c5.i2.price",
+      },
+    ],
+  },
+  {
+    id: "floors",
+    icon: "Brush",
+    titleKey: "services.c6.title",
+    noteKey: "services.c6.note",
+    services: [
+      {
+        id: "floors-cleaning",
+        titleKey: "services.c6.i0.title",
+        priceKey: "services.c6.i0.price",
+      },
+      {
+        id: "floors-protection",
+        titleKey: "services.c6.i1.title",
+        priceKey: "services.c6.i1.price",
+      },
+      {
+        id: "floors-polishing",
+        titleKey: "services.c6.i2.title",
+        priceKey: "services.c6.i2.price",
+      },
+    ],
+  },
+  {
+    id: "kitchen",
+    icon: "CookingPot",
+    titleKey: "services.c7.title",
+    noteKey: "services.c7.note",
+    services: [
+      {
+        id: "kitchen-stove",
+        titleKey: "services.c7.i0.title",
+        priceKey: "services.c7.i0.price",
+      },
+      {
+        id: "kitchen-fridge",
+        titleKey: "services.c7.i1.title",
+        priceKey: "services.c7.i1.price",
+      },
+      {
+        id: "kitchen-equipment",
+        titleKey: "services.c7.i2.title",
+        priceKey: "services.c7.i2.price",
+      },
+      {
+        id: "kitchen-general",
+        titleKey: "services.c7.i3.title",
+        priceKey: "services.c7.i3.price",
+      },
+    ],
+  },
+  {
+    id: "other",
+    icon: "Sparkles",
+    titleKey: "services.c8.title",
+    noteKey: "services.c8.note",
+    services: [
+      {
+        id: "other-disinfection",
+        titleKey: "services.c8.i0.title",
+        priceKey: "services.c8.i0.price",
+      },
+      {
+        id: "other-odors",
+        titleKey: "services.c8.i1.title",
+        priceKey: "services.c8.i1.price",
+      },
+      {
+        id: "other-mold",
+        titleKey: "services.c8.i2.title",
+        priceKey: "services.c8.i2.price",
+      },
+      {
+        id: "other-night",
+        titleKey: "services.c8.i3.title",
+        priceKey: "services.c8.i3.price",
+      },
+      {
+        id: "other-soil",
+        titleKey: "services.c8.i4.title",
+        priceKey: "services.c8.i4.price",
+      },
+    ],
   },
 ];
+
+export const ALL_SERVICES: ServiceItemMeta[] = SERVICE_CATEGORIES.flatMap(
+  (category) => category.services
+);
 
 export interface TextCardMeta {
   icon: LucideIcon;
