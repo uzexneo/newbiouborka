@@ -29,11 +29,11 @@ export function SiteFooter() {
           <h3 className="text-sm font-medium">{t("footer.contacts")}</h3>
           <div className="space-y-1.5">
             <a
-              href="tel:+998901234567"
+              href="tel:+998933752702"
               className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors"
             >
               <Phone className="h-3.5 w-3.5" />
-              +998 90 123-45-67
+              +998 93 375 27 02
             </a>
             <a
               href="mailto:info@biouborka.uz"
@@ -48,7 +48,7 @@ export function SiteFooter() {
           <h3 className="text-sm font-medium">{t("footer.social")}</h3>
           <div className="flex gap-3">
             <a
-              href="https://instagram.com/biouborka.uz"
+              href="https://www.instagram.com/biouborka.uz"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors"

@@ -114,7 +114,7 @@ export function ContactsSection() {
                 </h3>
                 <div className="space-y-4">
                   <a
-                    href="tel:+998901234567"
+                    href="tel:+998933752702"
                     className="flex items-center gap-3 text-muted-foreground hover:text-foreground transition-colors"
                   >
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
@@ -122,7 +122,7 @@ export function ContactsSection() {
                     </div>
                     <div>
                       <p className="text-sm font-medium text-foreground">
-                        +998 90 123-45-67
+                        +998 93 375 27 02
                       </p>
                       <p className="text-xs text-muted-foreground">
                         {t("contacts.callHours")}
@@ -155,7 +155,7 @@ export function ContactsSection() {
                 </h3>
                 <div className="flex gap-4">
                   <a
-                    href="https://instagram.com/biouborka.uz"
+                    href="https://www.instagram.com/biouborka.uz"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-2 rounded-lg border bg-card px-4 py-2.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
