@@ -2,35 +2,12 @@
 
 import { GalleryItem } from "@/lib/gallery-data";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import {
-  Sofa,
-  ChefHat,
-  Bath,
-  Bed,
-  Puzzle,
-  Layout,
-  Building2,
-  Presentation,
-  PaintBucket,
-  Wrench,
-} from "lucide-react";
+import Image from "next/image";
+import { X } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/i18n/language-provider";
 import { categoryKey, galleryTitleKey } from "@/lib/i18n/content";
-
-const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
-  Sofa,
-  ChefHat,
-  Bath,
-  Bed,
-  Puzzle,
-  Layout,
-  Building2,
-  Presentation,
-  PaintBucket,
-  Wrench,
-};
 
 export function PortfolioGallery({ items }: { items: GalleryItem[] }) {
   const { t } = useLanguage();
@@ -68,39 +45,31 @@ export function PortfolioGallery({ items }: { items: GalleryItem[] }) {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {filtered.map((item) => {
-          const Icon = iconMap[item.icon] || Layout;
-          return (
-            <article
-              key={item.id}
-              className="group relative overflow-hidden rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        {filtered.map((item) => (
+          <article
+            key={item.id}
+            className="group relative overflow-hidden rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          >
+            <button
+              onClick={() => setSelected(item)}
+              className="w-full text-left"
+              aria-label={`${t(galleryTitleKey(item.id))}${t(
+                "portfolio.openSuffix"
+              )}`}
             >
-              <button
-                onClick={() => setSelected(item)}
-                className="w-full text-left"
-                aria-label={`${t(galleryTitleKey(item.id))}${t(
-                  "portfolio.openSuffix"
-                )}`}
-              >
-                <div
-                  className="aspect-[4/3] flex flex-col items-center justify-center gap-3 p-6 transition-transform duration-300 group-hover:scale-105"
-                  style={{
-                    background: `linear-gradient(135deg, ${item.gradients[0]}, ${item.gradients[1]})`,
-                  }}
-                >
-                  <Icon
-                    className="h-10 w-10 text-foreground/60"
-                    aria-hidden="true"
-                  />
-                  <span className="text-sm font-medium text-center text-foreground/80 leading-snug">
-                    {t(galleryTitleKey(item.id))}
-                  </span>
-                </div>
-                <div className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/5" />
-              </button>
-            </article>
-          );
-        })}
+              <div className="aspect-[3/4] overflow-hidden bg-muted">
+                <Image
+                  src={item.src}
+                  alt={t(galleryTitleKey(item.id))}
+                  fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  className="object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+              </div>
+              <div className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/10" />
+            </button>
+          </article>
+        ))}
       </div>
 
       <Dialog
@@ -112,22 +81,15 @@ export function PortfolioGallery({ items }: { items: GalleryItem[] }) {
             className="max-w-3xl p-0 overflow-hidden"
             showCloseButton={false}
           >
-            <div
-              className="aspect-[4/3] flex flex-col items-center justify-center gap-4 p-12"
-              style={{
-                background: `linear-gradient(135deg, ${selected.gradients[0]}, ${selected.gradients[1]})`,
-              }}
-            >
-              {(() => {
-                const Icon = iconMap[selected.icon] || Layout;
-                return (
-                  <Icon
-                    className="h-20 w-20 text-foreground/40"
-                    aria-hidden="true"
-                  />
-                );
-              })()}
-              <DialogTitle className="text-xl text-center text-foreground/80">
+            <div className="relative aspect-[3/4] sm:aspect-auto sm:max-h-[80vh] bg-black">
+              <Image
+                src={selected.src}
+                alt={t(galleryTitleKey(selected.id))}
+                fill
+                sizes="(max-width: 768px) 100vw, 768px"
+                className="object-contain sm:object-cover"
+              />
+              <DialogTitle className="sr-only">
                 {t(galleryTitleKey(selected.id))}
               </DialogTitle>
             </div>
@@ -136,20 +98,7 @@ export function PortfolioGallery({ items }: { items: GalleryItem[] }) {
               className="absolute top-3 right-3 rounded-full bg-background/80 p-1.5 text-muted-foreground hover:text-foreground transition-colors"
               aria-label={t("portfolio.close")}
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
+              <X className="h-4 w-4" />
             </button>
           </DialogContent>
         )}
