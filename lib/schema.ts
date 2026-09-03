@@ -9,6 +9,7 @@ export const TableName = {
   SITE_SERVICES: "site_services",
   SITE_CONTENT: "site_content",
   SITE_GALLERY: "site_gallery",
+  SITE_ORDERS: "site_orders",
 } as const;
 
 export type TableName = (typeof TableName)[keyof typeof TableName];
@@ -48,6 +49,11 @@ export const TABLE_SCHEMAS: Record<TableName, TableSchema> = {
   },
   [TableName.SITE_GALLERY]: {
     name: TableName.SITE_GALLERY,
+    keySchema: [{ AttributeName: "id", KeyType: "HASH" }],
+    attributeDefinitions: [{ AttributeName: "id", AttributeType: "S" }],
+  },
+  [TableName.SITE_ORDERS]: {
+    name: TableName.SITE_ORDERS,
     keySchema: [{ AttributeName: "id", KeyType: "HASH" }],
     attributeDefinitions: [{ AttributeName: "id", AttributeType: "S" }],
   },

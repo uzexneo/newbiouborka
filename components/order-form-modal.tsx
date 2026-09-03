@@ -115,27 +115,34 @@ export function OrderFormModal({
       return;
     }
 
-    const orders = JSON.parse(localStorage.getItem("orders") || "[]");
-    orders.push({
-      ...result.data,
-      id: crypto.randomUUID(),
-      createdAt: new Date().toISOString(),
-    });
-    localStorage.setItem("orders", JSON.stringify(orders));
+    try {
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(result.data),
+      });
 
-    setIsSubmitting(false);
-    setFormData({
-      name: "",
-      phone: "",
-      service: "",
-      date: "",
-      time: "",
-      address: "",
-      comment: "",
-    });
-    setErrors({});
-    onOpenChange(false);
-    toast.success(t("order.success"));
+      if (!response.ok) {
+        throw new Error("save failed");
+      }
+
+      setFormData({
+        name: "",
+        phone: "",
+        service: "",
+        date: "",
+        time: "",
+        address: "",
+        comment: "",
+      });
+      setErrors({});
+      onOpenChange(false);
+      toast.success(t("order.success"));
+    } catch {
+      toast.error(t("order.error"));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (

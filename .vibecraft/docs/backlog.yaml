@@ -579,5 +579,14 @@ tasks:
       - Администратор видит список заявок в панели
       - Заявки отображаются с деталями (имя, телефон, услуга, дата, адрес)
     id: task-5316
-    status: pending
-    summary: null
+    status: completed
+    summary: >-
+      Реализовано сохранение заявок клиентов в DynamoDB и просмотр их в панели
+      управления. Форма заказа (components/order-form-modal.tsx) отправляет
+      POST на /api/orders (zod-валидация через lib/validation.ts), заявка
+      сохраняется в таблицу site_orders (добавлена в lib/schema.ts, функции
+      createOrder/getAllOrders/deleteOrder в lib/models.ts). В панели /admin
+      раздел «Заявки клиентов» (components/admin/admin-applications.tsx,
+      подключён в admin-panel.tsx) показывает список заявок с деталями: имя,
+      телефон, услуга, дата, время, адрес, комментарий; GET /api/admin/orders
+      при недоступной БД возвращает mockOrders. typecheck, lint, build проходят.

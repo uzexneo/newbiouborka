@@ -29,6 +29,7 @@ import { AdminContacts } from "@/components/admin/admin-contacts";
 import { AdminTexts } from "@/components/admin/admin-texts";
 import { AdminGallery } from "@/components/admin/admin-gallery";
 import { AdminMedia } from "@/components/admin/admin-media";
+import { AdminApplications } from "@/components/admin/admin-applications";
 
 const sections = [
   { id: "overview", label: "Обзор", icon: LayoutDashboard },
@@ -143,6 +144,8 @@ export function AdminPanel() {
               <AdminGallery />
             ) : active === "media" ? (
               <AdminMedia />
+            ) : active === "applications" ? (
+              <AdminApplications />
             ) : (
               <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
                 <Settings className="h-10 w-10 text-muted-foreground" />

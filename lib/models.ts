@@ -288,3 +288,47 @@ export async function deleteGalleryPhoto(id: string): Promise<void> {
     })
   );
 }
+
+// --- Заявки клиентов ---
+
+export interface Order {
+  id: string;
+  name: string;
+  phone: string;
+  service: string;
+  date: string;
+  time: string;
+  address: string;
+  comment?: string;
+  createdAt: string;
+}
+
+export type OrderInput = Omit<Order, "id" | "createdAt">;
+
+export async function createOrder(data: OrderInput): Promise<Order> {
+  const order: Order = {
+    ...data,
+    id: crypto.randomUUID(),
+    createdAt: new Date().toISOString(),
+  };
+  await docClient.send(
+    new PutCommand({ TableName: TableName.SITE_ORDERS, Item: order })
+  );
+  return order;
+}
+
+export async function getAllOrders(): Promise<Order[]> {
+  const result = await docClient.send(
+    new ScanCommand({ TableName: TableName.SITE_ORDERS })
+  );
+  return (result.Items as Order[]) ?? [];
+}
+
+export async function deleteOrder(id: string): Promise<void> {
+  await docClient.send(
+    new DeleteCommand({
+      TableName: TableName.SITE_ORDERS,
+      Key: { id },
+    })
+  );
+}

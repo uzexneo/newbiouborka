@@ -1,7 +1,7 @@
 // Мок-данные для статического режима (без БД)
 // Используются когда USE_DATABASE=false или БД недоступна
 
-import { Service } from "./models";
+import { Order, Service } from "./models";
 import {
   DEFAULT_ABOUT,
   DEFAULT_BENEFITS,
@@ -48,3 +48,28 @@ export const mockSiteContent = {
   benefits: DEFAULT_BENEFITS,
   testimonials: DEFAULT_TESTIMONIALS,
 };
+
+export const mockOrders: Order[] = [
+  {
+    id: "mock-order-1",
+    name: "Азиза Каримова",
+    phone: "+998 90 123-45-67",
+    service: "Генеральная уборка квартиры",
+    date: "2026-09-10",
+    time: "10:00",
+    address: "Ташкент, ул. Амира Темура, 15, кв. 12",
+    comment: "Желательно два сотрудника, есть маленькие дети.",
+    createdAt: new Date("2026-09-01T08:30:00Z").toISOString(),
+  },
+  {
+    id: "mock-order-2",
+    name: "Игорь Смирнов",
+    phone: "+998 93 375-27-02",
+    service: "Химчистка дивана",
+    date: "2026-09-12",
+    time: "14:00",
+    address: "Ташкент, Юнусабадский р-н, ул. Богишамол, 8",
+    comment: "",
+    createdAt: new Date("2026-09-02T12:10:00Z").toISOString(),
+  },
+];
