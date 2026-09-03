@@ -557,8 +557,18 @@ tasks:
       - Загруженные фото появляются на сайте
       - Можно менять фоновое изображение
     id: task-3125
-    status: pending
-    summary: null
+    status: completed
+    summary: >-
+      В панели управления /admin реализованы разделы «Галерея» (загрузка и
+      удаление фото портфолио) и «Фон сайта» (смена фонового изображения).
+      Фото загружаются через /api/admin/gallery, сжимаются sharp и хранятся
+      base64 в новой таблице site_gallery; фон сохраняется в site_content
+      (id=background) через /api/admin/media. Публичный /api/content отдаёт
+      gallery+background, SiteContentProvider подмешивает их к статическим
+      данным, поэтому фото появляются на сайте без пересборки (home-content.tsx,
+      portfolio-gallery.tsx). Основная реализация: components/admin/admin-gallery.tsx
+      и admin-media.tsx, app/api/admin/gallery и app/api/admin/media, lib/models.ts,
+      lib/media.ts, lib/site-content-provider.tsx. typecheck, lint, build проходят.
   - title: "Панель управления: просмотр заявок клиентов"
     description: "Реализовать сохранение заявок клиентов из формы заказа в базу
       данных (DynamoDB) и просмотр их в панели управления. Администратор видит

@@ -8,6 +8,7 @@ export const TableName = {
   SERVICES: "services",
   SITE_SERVICES: "site_services",
   SITE_CONTENT: "site_content",
+  SITE_GALLERY: "site_gallery",
 } as const;
 
 export type TableName = (typeof TableName)[keyof typeof TableName];
@@ -42,6 +43,11 @@ export const TABLE_SCHEMAS: Record<TableName, TableSchema> = {
   },
   [TableName.SITE_CONTENT]: {
     name: TableName.SITE_CONTENT,
+    keySchema: [{ AttributeName: "id", KeyType: "HASH" }],
+    attributeDefinitions: [{ AttributeName: "id", AttributeType: "S" }],
+  },
+  [TableName.SITE_GALLERY]: {
+    name: TableName.SITE_GALLERY,
     keySchema: [{ AttributeName: "id", KeyType: "HASH" }],
     attributeDefinitions: [{ AttributeName: "id", AttributeType: "S" }],
   },

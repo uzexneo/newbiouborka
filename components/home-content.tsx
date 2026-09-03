@@ -8,11 +8,11 @@ import { useSiteContent } from "@/lib/site-content-provider";
 import { ServiceCardsSection } from "@/components/service-cards-section";
 import { PortfolioGallery } from "@/components/portfolio-gallery";
 import { ContactsSection } from "@/components/contacts-section";
-import { galleryItems } from "@/lib/gallery-data";
 
 export function HomeContent() {
   const { t } = useLanguage();
-  const { about, benefits, testimonials } = useSiteContent();
+  const { about, benefits, testimonials, gallery, background } =
+    useSiteContent();
 
   return (
     <>
@@ -20,7 +20,7 @@ export function HomeContent() {
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url('/assets/hero-cleaning.png')" }}
+          style={{ backgroundImage: `url("${background}")` }}
         />
         <div aria-hidden="true" className="absolute inset-0 bg-black/60" />
         <div className="relative container mx-auto px-4 py-20 sm:py-28 lg:py-36">
@@ -200,7 +200,7 @@ export function HomeContent() {
             </p>
           </div>
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <PortfolioGallery items={galleryItems} />
+            <PortfolioGallery items={gallery} />
           </div>
         </div>
       </section>

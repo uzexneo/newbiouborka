@@ -2,6 +2,10 @@
 // Динамический контент хранится в DynamoDB (site_services, site_content);
 // эти значения используются как стартовые данные и фолбэк при недоступности БД.
 
+import type { GalleryItem } from "./gallery-data";
+
+export const DEFAULT_BACKGROUND = "/assets/hero-cleaning.png";
+
 export interface SiteService {
   id: string;
   categoryId: string;
@@ -48,6 +52,8 @@ export interface PublicContent {
   about: SiteAbout | null;
   benefits: SiteBenefit[] | null;
   testimonials: SiteTestimonial[] | null;
+  gallery: GalleryItem[] | null;
+  background: string | null;
 }
 
 export const DEFAULT_CONTACTS: SiteContacts = {

@@ -45,31 +45,41 @@ export function PortfolioGallery({ items }: { items: GalleryItem[] }) {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {filtered.map((item) => (
-          <article
-            key={item.id}
-            className="group relative overflow-hidden rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-          >
-            <button
-              onClick={() => setSelected(item)}
-              className="w-full text-left"
-              aria-label={`${t(galleryTitleKey(item.id))}${t(
-                "portfolio.openSuffix"
-              )}`}
+        {filtered.map((item) => {
+          const title = t(galleryTitleKey(item.id)) || item.title;
+          return (
+            <article
+              key={item.id}
+              className="group relative overflow-hidden rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
-              <div className="aspect-[3/4] overflow-hidden bg-muted">
-                <Image
-                  src={item.src}
-                  alt={t(galleryTitleKey(item.id))}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className="object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-              </div>
-              <div className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/10" />
-            </button>
-          </article>
-        ))}
+              <button
+                onClick={() => setSelected(item)}
+                className="w-full text-left"
+                aria-label={`${title}${t("portfolio.openSuffix")}`}
+              >
+                <div className="relative aspect-[3/4] overflow-hidden bg-muted">
+                  {item.src.startsWith("data:") ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={item.src}
+                      alt={title}
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                  ) : (
+                    <Image
+                      src={item.src}
+                      alt={title}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      className="object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                  )}
+                </div>
+                <div className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/10" />
+              </button>
+            </article>
+          );
+        })}
       </div>
 
       <Dialog
@@ -82,15 +92,24 @@ export function PortfolioGallery({ items }: { items: GalleryItem[] }) {
             showCloseButton={false}
           >
             <div className="relative aspect-[3/4] sm:aspect-auto sm:max-h-[80vh] bg-black">
-              <Image
-                src={selected.src}
-                alt={t(galleryTitleKey(selected.id))}
-                fill
-                sizes="(max-width: 768px) 100vw, 768px"
-                className="object-contain sm:object-cover"
-              />
+              {selected.src.startsWith("data:") ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={selected.src}
+                  alt={t(galleryTitleKey(selected.id)) || selected.title}
+                  className="h-full w-full object-contain sm:object-cover"
+                />
+              ) : (
+                <Image
+                  src={selected.src}
+                  alt={t(galleryTitleKey(selected.id)) || selected.title}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 768px"
+                  className="object-contain sm:object-cover"
+                />
+              )}
               <DialogTitle className="sr-only">
-                {t(galleryTitleKey(selected.id))}
+                {t(galleryTitleKey(selected.id)) || selected.title}
               </DialogTitle>
             </div>
             <button

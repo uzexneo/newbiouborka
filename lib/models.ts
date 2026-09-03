@@ -252,3 +252,39 @@ export async function putSiteContent(
   );
   return doc;
 }
+
+// --- Галерея портфолио (загруженные фото) ---
+
+export interface GalleryPhoto {
+  id: string;
+  title: string;
+  category: string;
+  src: string;
+  createdAt: string;
+}
+
+export async function getAllGalleryPhotos(): Promise<GalleryPhoto[]> {
+  const result = await docClient.send(
+    new ScanCommand({ TableName: TableName.SITE_GALLERY })
+  );
+  return (result.Items as GalleryPhoto[]) ?? [];
+}
+
+export async function createGalleryPhoto(
+  data: Omit<GalleryPhoto, "createdAt">
+): Promise<GalleryPhoto> {
+  const photo: GalleryPhoto = { ...data, createdAt: new Date().toISOString() };
+  await docClient.send(
+    new PutCommand({ TableName: TableName.SITE_GALLERY, Item: photo })
+  );
+  return photo;
+}
+
+export async function deleteGalleryPhoto(id: string): Promise<void> {
+  await docClient.send(
+    new DeleteCommand({
+      TableName: TableName.SITE_GALLERY,
+      Key: { id },
+    })
+  );
+}

@@ -10,7 +10,13 @@ import {
 import { useLanguage } from "@/lib/i18n/language-provider";
 import { BENEFITS, SERVICE_CATEGORIES, TESTIMONIALS } from "@/lib/i18n/content";
 import type { TranslationKey } from "@/lib/i18n/translations";
-import { DEFAULT_CONTACTS, groupServicesByCategory } from "@/lib/site-content";
+import { galleryItems } from "@/lib/gallery-data";
+import type { GalleryItem } from "@/lib/gallery-data";
+import {
+  DEFAULT_BACKGROUND,
+  DEFAULT_CONTACTS,
+  groupServicesByCategory,
+} from "@/lib/site-content";
 import type {
   PublicContent,
   SiteAbout,
@@ -27,6 +33,8 @@ interface SiteContentValue {
   about: SiteAbout;
   benefits: SiteBenefit[];
   testimonials: SiteTestimonial[];
+  gallery: GalleryItem[];
+  background: string;
   isDynamic: boolean;
 }
 
@@ -123,13 +131,22 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
       ? dynamic.testimonials
       : staticTestimonials;
 
+  const gallery: GalleryItem[] =
+    dynamic?.gallery && dynamic.gallery.length > 0
+      ? dynamic.gallery
+      : galleryItems;
+
+  const background: string = dynamic?.background ?? DEFAULT_BACKGROUND;
+
   const hasDynamicData =
     loaded &&
     (!!dynamic?.services?.length ||
       !!dynamic?.contacts ||
       !!dynamic?.about ||
       !!dynamic?.benefits?.length ||
-      !!dynamic?.testimonials?.length);
+      !!dynamic?.testimonials?.length ||
+      !!dynamic?.gallery?.length ||
+      !!dynamic?.background);
 
   return (
     <SiteContentContext.Provider
@@ -139,6 +156,8 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
         about,
         benefits,
         testimonials,
+        gallery,
+        background,
         isDynamic: hasDynamicData,
       }}
     >

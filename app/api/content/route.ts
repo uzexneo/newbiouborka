@@ -1,6 +1,13 @@
 import { NextResponse } from "next/server";
 import { isDatabaseAvailable } from "@/lib/db";
-import { getAllSiteServices, getSiteContent } from "@/lib/models";
+import {
+  createGalleryPhoto,
+  getAllGalleryPhotos,
+  getAllSiteServices,
+  getSiteContent,
+} from "@/lib/models";
+import { galleryItems } from "@/lib/gallery-data";
+import { DEFAULT_BACKGROUND } from "@/lib/site-content";
 import type {
   PublicContent,
   SiteAbout,
@@ -8,6 +15,14 @@ import type {
   SiteContacts,
   SiteTestimonial,
 } from "@/lib/site-content";
+
+async function ensureGallerySeeded(): Promise<void> {
+  const existing = await getAllGalleryPhotos();
+  if (existing.length > 0) return;
+  for (const item of galleryItems) {
+    await createGalleryPhoto({ ...item, id: item.id });
+  }
+}
 
 function parseContent<T>(
   id: string,
@@ -29,31 +44,52 @@ export async function GET() {
   }
 
   try {
-    const [services, contacts, about, benefits, testimonials] =
-      await Promise.all([
-        getAllSiteServices(),
-        parseContent<SiteContacts>("contacts", (p) =>
-          p && typeof p.phone === "string"
-            ? {
-                phone: p.phone,
-                instagram: String(p.instagram ?? ""),
-                telegram: String(p.telegram ?? ""),
-                email: String(p.email ?? ""),
-              }
-            : null
-        ),
-        parseContent<SiteAbout>("about", (p) =>
-          p && typeof p.p1 === "string"
-            ? { p1: p.p1, p2: String(p.p2 ?? ""), p3: String(p.p3 ?? "") }
-            : null
-        ),
-        parseContent<SiteBenefit[]>("benefits", (p) =>
-          Array.isArray(p.items) ? (p.items as SiteBenefit[]) : null
-        ),
-        parseContent<SiteTestimonial[]>("testimonials", (p) =>
-          Array.isArray(p.items) ? (p.items as SiteTestimonial[]) : null
-        ),
-      ]);
+    const [
+      services,
+      contacts,
+      about,
+      benefits,
+      testimonials,
+      galleryDoc,
+      background,
+    ] = await Promise.all([
+      getAllSiteServices(),
+      parseContent<SiteContacts>("contacts", (p) =>
+        p && typeof p.phone === "string"
+          ? {
+              phone: p.phone,
+              instagram: String(p.instagram ?? ""),
+              telegram: String(p.telegram ?? ""),
+              email: String(p.email ?? ""),
+            }
+          : null
+      ),
+      parseContent<SiteAbout>("about", (p) =>
+        p && typeof p.p1 === "string"
+          ? { p1: p.p1, p2: String(p.p2 ?? ""), p3: String(p.p3 ?? "") }
+          : null
+      ),
+      parseContent<SiteBenefit[]>("benefits", (p) =>
+        Array.isArray(p.items) ? (p.items as SiteBenefit[]) : null
+      ),
+      parseContent<SiteTestimonial[]>("testimonials", (p) =>
+        Array.isArray(p.items) ? (p.items as SiteTestimonial[]) : null
+      ),
+      ensureGallerySeeded().then(() => getAllGalleryPhotos()),
+      parseContent<{ src?: string }>("background", (p) =>
+        p && typeof p.src === "string" && p.src ? { src: p.src } : null
+      ),
+    ]);
+
+    const gallery =
+      galleryDoc && galleryDoc.length > 0
+        ? galleryDoc.map((photo) => ({
+            id: photo.id,
+            title: photo.title,
+            category: photo.category,
+            src: photo.src,
+          }))
+        : null;
 
     const content: PublicContent = {
       services: services.length > 0 ? services : null,
@@ -62,6 +98,8 @@ export async function GET() {
       benefits: benefits && benefits.length > 0 ? benefits : null,
       testimonials:
         testimonials && testimonials.length > 0 ? testimonials : null,
+      gallery,
+      background: background?.src ?? DEFAULT_BACKGROUND,
     };
 
     return NextResponse.json(content);

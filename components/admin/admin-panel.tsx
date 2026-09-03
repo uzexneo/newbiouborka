@@ -9,6 +9,7 @@ import {
   Phone,
   FileText,
   Images,
+  ImageIcon,
   Inbox,
   LogOut,
   ShieldCheck,
@@ -26,6 +27,8 @@ import { cn } from "@/lib/utils";
 import { AdminServices } from "@/components/admin/admin-services";
 import { AdminContacts } from "@/components/admin/admin-contacts";
 import { AdminTexts } from "@/components/admin/admin-texts";
+import { AdminGallery } from "@/components/admin/admin-gallery";
+import { AdminMedia } from "@/components/admin/admin-media";
 
 const sections = [
   { id: "overview", label: "Обзор", icon: LayoutDashboard },
@@ -33,6 +36,7 @@ const sections = [
   { id: "contacts", label: "Контакты", icon: Phone },
   { id: "texts", label: "Тексты сайта", icon: FileText },
   { id: "gallery", label: "Галерея", icon: Images },
+  { id: "media", label: "Фон сайта", icon: ImageIcon },
   { id: "applications", label: "Заявки клиентов", icon: Inbox },
 ] as const;
 
@@ -135,6 +139,10 @@ export function AdminPanel() {
               <AdminContacts />
             ) : active === "texts" ? (
               <AdminTexts />
+            ) : active === "gallery" ? (
+              <AdminGallery />
+            ) : active === "media" ? (
+              <AdminMedia />
             ) : (
               <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
                 <Settings className="h-10 w-10 text-muted-foreground" />
