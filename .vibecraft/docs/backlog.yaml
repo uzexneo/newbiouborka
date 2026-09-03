@@ -533,8 +533,19 @@ tasks:
       - Можно редактировать тексты (о компании, преимущества, отзывы)
       - Изменения сохраняются в базу данных
     id: task-0155
-    status: pending
-    summary: null
+    status: completed
+    summary:
+      "В панели управления /admin реализовано редактирование контента сайта с
+      сохранением в DynamoDB. Раздел «Услуги и цены» (components/admin/admin-services.tsx)
+      позволяет добавлять, изменять и удалять услуги по категориям; «Контакты»
+      (admin-contacts.tsx) — менять телефон, Instagram, Telegram, email; «Тексты сайта»
+      (admin-texts.tsx) — редактировать блок «О компании», преимущества и отзывы. Данные
+      хранятся в таблицах site_services и site_content (lib/schema.ts, lib/models.ts),
+      админ-API в app/api/admin/services и app/api/admin/content, публичный API
+      app/api/content отражает изменения на сайте через SiteContentProvider
+      (lib/site-content-provider.tsx), который подмешивает БД-данные к статическим
+      переводам. Исправлен путь куки сессии на «/», чтобы API-маршруты админки
+      авторизовывались. typecheck, lint, build проходят без ошибок."
   - title: "Панель управления: загрузка фото галереи и фоновых изображений"
     description:
       Реализовать в панели управления загрузку и удаление фото галереи

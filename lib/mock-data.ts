@@ -2,6 +2,13 @@
 // Используются когда USE_DATABASE=false или БД недоступна
 
 import { Service } from "./models";
+import {
+  DEFAULT_ABOUT,
+  DEFAULT_BENEFITS,
+  DEFAULT_CONTACTS,
+  DEFAULT_TESTIMONIALS,
+  getDefaultServices,
+} from "./site-content";
 
 export const mockServices: Service[] = [
   {
@@ -32,3 +39,12 @@ export const mockServices: Service[] = [
     updatedAt: new Date("2024-03-10").toISOString(),
   },
 ];
+
+export const mockSiteServices = getDefaultServices();
+
+export const mockSiteContent = {
+  contacts: DEFAULT_CONTACTS,
+  about: DEFAULT_ABOUT,
+  benefits: DEFAULT_BENEFITS,
+  testimonials: DEFAULT_TESTIMONIALS,
+};

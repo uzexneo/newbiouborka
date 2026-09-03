@@ -23,6 +23,9 @@ import {
   CardContent,
 } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { AdminServices } from "@/components/admin/admin-services";
+import { AdminContacts } from "@/components/admin/admin-contacts";
+import { AdminTexts } from "@/components/admin/admin-texts";
 
 const sections = [
   { id: "overview", label: "Обзор", icon: LayoutDashboard },
@@ -100,7 +103,7 @@ export function AdminPanel() {
             <CardDescription>
               {active === "overview"
                 ? "Разделы панели управления будут доступны по мере реализации."
-                : "Редактирование появится в следующих задачах."}
+                : "Изменения сохраняются в базу данных и мгновенно отражаются на сайте."}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -126,6 +129,12 @@ export function AdminPanel() {
                     );
                   })}
               </div>
+            ) : active === "services" ? (
+              <AdminServices />
+            ) : active === "contacts" ? (
+              <AdminContacts />
+            ) : active === "texts" ? (
+              <AdminTexts />
             ) : (
               <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
                 <Settings className="h-10 w-10 text-muted-foreground" />

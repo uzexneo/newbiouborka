@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/language-provider";
 import { SERVICE_CATEGORIES } from "@/lib/i18n/content";
+import { useSiteContent } from "@/lib/site-content-provider";
 
 const iconMap: Record<
   string,
@@ -32,8 +33,11 @@ const iconMap: Record<
   Sparkles,
 };
 
+const categoryMeta = new Map(SERVICE_CATEGORIES.map((c) => [c.id, c]));
+
 export function ServiceCardsSection() {
   const { t } = useLanguage();
+  const { services } = useSiteContent();
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedService, setSelectedService] = useState<string | undefined>(
     undefined
@@ -58,8 +62,10 @@ export function ServiceCardsSection() {
           </div>
 
           <div className="space-y-12">
-            {SERVICE_CATEGORIES.map((category) => {
-              const Icon = iconMap[category.icon];
+            {services.map((category) => {
+              const meta = categoryMeta.get(category.id);
+              const Icon = iconMap[meta?.icon ?? ""] ?? Sparkles;
+              const note = meta ? t(meta.noteKey) : undefined;
               return (
                 <div
                   key={category.id}
@@ -71,11 +77,13 @@ export function ServiceCardsSection() {
                     </div>
                     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                       <h3 className="text-xl font-semibold tracking-tight sm:text-2xl">
-                        {t(category.titleKey)}
+                        {category.title}
                       </h3>
-                      <span className="text-sm font-medium text-primary">
-                        {t(category.noteKey)}
-                      </span>
+                      {note && (
+                        <span className="text-sm font-medium text-primary">
+                          {note}
+                        </span>
+                      )}
                     </div>
                   </div>
                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -86,10 +94,10 @@ export function ServiceCardsSection() {
                         style={{ animationDelay: `${i * 60}ms` }}
                       >
                         <h4 className="font-medium leading-snug flex-1">
-                          {t(service.titleKey)}
+                          {service.name}
                         </h4>
                         <div className="text-base font-bold text-primary">
-                          {t(service.priceKey)}
+                          {service.price}
                         </div>
                         <button
                           type="button"

@@ -133,3 +133,122 @@ export async function deleteService(id: string): Promise<void> {
     })
   );
 }
+
+// --- Содержимое сайта (услуги и контакты/тексты) ---
+
+export interface SiteService {
+  id: string;
+  categoryId: string;
+  categoryTitle: string;
+  name: string;
+  price: string;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type SiteContentId = "contacts" | "about" | "benefits" | "testimonials";
+
+export interface SiteContentDoc {
+  id: string;
+  payload: Record<string, unknown>;
+  updatedAt: string;
+}
+
+export async function getAllSiteServices(): Promise<SiteService[]> {
+  const result = await docClient.send(
+    new ScanCommand({ TableName: TableName.SITE_SERVICES })
+  );
+  return (result.Items as SiteService[]) ?? [];
+}
+
+export async function createSiteService(
+  data: Omit<SiteService, "createdAt" | "updatedAt">
+): Promise<SiteService> {
+  const now = new Date().toISOString();
+  const service: SiteService = { ...data, createdAt: now, updatedAt: now };
+  await docClient.send(
+    new PutCommand({ TableName: TableName.SITE_SERVICES, Item: service })
+  );
+  return service;
+}
+
+export async function updateSiteService(
+  id: string,
+  data: Partial<
+    Pick<
+      SiteService,
+      "categoryId" | "categoryTitle" | "name" | "price" | "sortOrder"
+    >
+  >
+): Promise<SiteService> {
+  const updateExpr: string[] = [];
+  const exprValues: Record<string, unknown> = {};
+  const exprNames: Record<string, string> = {};
+
+  const setField = (field: string, value: unknown) => {
+    const placeholder = `:${field}`;
+    updateExpr.push(`#${field} = ${placeholder}`);
+    exprValues[placeholder] = value;
+    exprNames[`#${field}`] = field;
+  };
+
+  if (data.categoryId !== undefined) setField("categoryId", data.categoryId);
+  if (data.categoryTitle !== undefined)
+    setField("categoryTitle", data.categoryTitle);
+  if (data.name !== undefined) setField("name", data.name);
+  if (data.price !== undefined) setField("price", data.price);
+  if (data.sortOrder !== undefined) setField("sortOrder", data.sortOrder);
+
+  updateExpr.push("updatedAt = :updatedAt");
+  exprValues[":updatedAt"] = new Date().toISOString();
+
+  const result = await docClient.send(
+    new UpdateCommand({
+      TableName: TableName.SITE_SERVICES,
+      Key: { id },
+      UpdateExpression: `set ${updateExpr.join(", ")}`,
+      ExpressionAttributeValues: exprValues,
+      ExpressionAttributeNames: exprNames,
+      ReturnValues: "ALL_NEW",
+    })
+  );
+
+  return result.Attributes as SiteService;
+}
+
+export async function deleteSiteService(id: string): Promise<void> {
+  await docClient.send(
+    new DeleteCommand({
+      TableName: TableName.SITE_SERVICES,
+      Key: { id },
+    })
+  );
+}
+
+export async function getSiteContent(
+  id: string
+): Promise<SiteContentDoc | null> {
+  const result = await docClient.send(
+    new GetCommand({
+      TableName: TableName.SITE_CONTENT,
+      Key: { id },
+    })
+  );
+  return (result.Item as SiteContentDoc) ?? null;
+}
+
+export async function putSiteContent(
+  id: string,
+  payload: Record<string, unknown>
+): Promise<SiteContentDoc> {
+  const doc: SiteContentDoc = {
+    id,
+    payload,
+    updatedAt: new Date().toISOString(),
+  };
+  await docClient.send(
+    new PutCommand({ TableName: TableName.SITE_CONTENT, Item: doc })
+  );
+  return doc;
+}

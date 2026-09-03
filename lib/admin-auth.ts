@@ -1,4 +1,5 @@
 import crypto from "crypto";
+import type { NextRequest } from "next/server";
 
 export const SESSION_COOKIE = "admin_session";
 export const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 дней
@@ -44,4 +45,8 @@ export function verifySessionToken(token: string | undefined): boolean {
   const expires = Number(payload);
   if (!Number.isFinite(expires)) return false;
   return Date.now() < expires;
+}
+
+export function isAdminRequest(request: NextRequest): boolean {
+  return verifySessionToken(request.cookies.get(SESSION_COOKIE)?.value);
 }

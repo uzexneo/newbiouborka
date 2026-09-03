@@ -14,6 +14,7 @@ import {
   FieldError,
 } from "@/components/ui/field";
 import { useLanguage } from "@/lib/i18n/language-provider";
+import { useSiteContent } from "@/lib/site-content-provider";
 
 interface ValidationMessages {
   name: string;
@@ -33,6 +34,8 @@ type FeedbackFormData = z.infer<ReturnType<typeof buildSchema>>;
 
 export function ContactsSection() {
   const { t } = useLanguage();
+  const { contacts } = useSiteContent();
+  const telHref = `tel:+${contacts.phone.replace(/[^\d]/g, "")}`;
   const [formData, setFormData] = useState<FeedbackFormData>({
     name: "",
     phone: "",
@@ -114,7 +117,7 @@ export function ContactsSection() {
                 </h3>
                 <div className="space-y-4">
                   <a
-                    href="tel:+998933752702"
+                    href={telHref}
                     className="flex items-center gap-3 text-muted-foreground hover:text-foreground transition-colors"
                   >
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
@@ -122,7 +125,7 @@ export function ContactsSection() {
                     </div>
                     <div>
                       <p className="text-sm font-medium text-foreground">
-                        +998 93 375 27 02
+                        {contacts.phone}
                       </p>
                       <p className="text-xs text-muted-foreground">
                         {t("contacts.callHours")}
@@ -131,7 +134,7 @@ export function ContactsSection() {
                   </a>
 
                   <a
-                    href="mailto:info@biouborka.uz"
+                    href={`mailto:${contacts.email}`}
                     className="flex items-center gap-3 text-muted-foreground hover:text-foreground transition-colors"
                   >
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
@@ -139,7 +142,7 @@ export function ContactsSection() {
                     </div>
                     <div>
                       <p className="text-sm font-medium text-foreground">
-                        info@biouborka.uz
+                        {contacts.email}
                       </p>
                       <p className="text-xs text-muted-foreground">
                         {t("contacts.emailHint")}
@@ -155,7 +158,7 @@ export function ContactsSection() {
                 </h3>
                 <div className="flex gap-4">
                   <a
-                    href="https://www.instagram.com/biouborka.uz"
+                    href={contacts.instagram}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-2 rounded-lg border bg-card px-4 py-2.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
@@ -164,7 +167,7 @@ export function ContactsSection() {
                     Instagram
                   </a>
                   <a
-                    href="https://t.me/biouborka_uz"
+                    href={contacts.telegram}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-2 rounded-lg border bg-card px-4 py-2.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"

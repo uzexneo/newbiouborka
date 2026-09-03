@@ -3,10 +3,13 @@
 import Link from "next/link";
 import { Leaf, Phone, Mail, Camera, Send } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/language-provider";
+import { useSiteContent } from "@/lib/site-content-provider";
 
 export function SiteFooter() {
   const { t } = useLanguage();
+  const { contacts } = useSiteContent();
   const appName = "BIOUBORKA.UZ";
+  const telHref = `tel:+${contacts.phone.replace(/[^\d]/g, "")}`;
 
   return (
     <footer className="border-t">
@@ -29,18 +32,18 @@ export function SiteFooter() {
           <h3 className="text-sm font-medium">{t("footer.contacts")}</h3>
           <div className="space-y-1.5">
             <a
-              href="tel:+998933752702"
+              href={telHref}
               className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors"
             >
               <Phone className="h-3.5 w-3.5" />
-              +998 93 375 27 02
+              {contacts.phone}
             </a>
             <a
-              href="mailto:info@biouborka.uz"
+              href={`mailto:${contacts.email}`}
               className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors"
             >
               <Mail className="h-3.5 w-3.5" />
-              info@biouborka.uz
+              {contacts.email}
             </a>
           </div>
         </div>
@@ -48,7 +51,7 @@ export function SiteFooter() {
           <h3 className="text-sm font-medium">{t("footer.social")}</h3>
           <div className="flex gap-3">
             <a
-              href="https://www.instagram.com/biouborka.uz"
+              href={contacts.instagram}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors"
@@ -57,7 +60,7 @@ export function SiteFooter() {
               Instagram
             </a>
             <a
-              href="https://t.me/biouborka_uz"
+              href={contacts.telegram}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors"

@@ -27,7 +27,7 @@ import {
   FieldError,
 } from "@/components/ui/field";
 import { useLanguage } from "@/lib/i18n/language-provider";
-import { ALL_SERVICES } from "@/lib/i18n/content";
+import { useSiteContent } from "@/lib/site-content-provider";
 
 interface ValidationMessages {
   name: string;
@@ -64,6 +64,8 @@ export function OrderFormModal({
   preselectedService,
 }: OrderFormModalProps) {
   const { t } = useLanguage();
+  const { services } = useSiteContent();
+  const allServices = services.flatMap((category) => category.services);
   const [formData, setFormData] = useState<OrderFormData>({
     name: "",
     phone: "",
@@ -179,9 +181,9 @@ export function OrderFormModal({
                   />
                 </SelectTrigger>
                 <SelectContent>
-                  {ALL_SERVICES.map((service) => (
+                  {allServices.map((service) => (
                     <SelectItem key={service.id} value={service.id}>
-                      {t(service.titleKey)}
+                      {service.name}
                     </SelectItem>
                   ))}
                 </SelectContent>
