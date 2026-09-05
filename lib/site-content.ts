@@ -135,7 +135,7 @@ const DEFAULT_CATEGORIES: DefaultCategoryInput[] = [
       {
         id: "cleaning-renovation",
         name: "Уборка после ремонта",
-        price: "от 25 000 сум/м²",
+        price: "от 70 000 сум/м²",
       },
       {
         id: "cleaning-fire",
@@ -243,7 +243,7 @@ const DEFAULT_CATEGORIES: DefaultCategoryInput[] = [
       {
         id: "leather-chairs",
         name: "Химчистка кожаных стульев",
-        price: "от 25 000 сум",
+        price: "от 70 000 сум",
       },
     ],
   },
