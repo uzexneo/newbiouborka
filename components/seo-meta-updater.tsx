@@ -4,6 +4,9 @@ import { useEffect } from "react";
 import { useLanguage } from "@/lib/i18n/language-provider";
 import { seoByLocale } from "@/lib/i18n/seo";
 
+const APP_URL = "https://biouborka.uz";
+const OG_IMAGE = `${APP_URL}/assets/hero-cleaning.png`;
+
 function setMeta(
   attr: "name" | "property",
   key: string,
@@ -19,6 +22,18 @@ function setMeta(
   el.setAttribute("content", content);
 }
 
+function setCanonical(href: string): void {
+  let el = document.head.querySelector(
+    'link[rel="canonical"]'
+  ) as HTMLLinkElement | null;
+  if (!el) {
+    el = document.createElement("link");
+    el.setAttribute("rel", "canonical");
+    document.head.appendChild(el);
+  }
+  el.setAttribute("href", href);
+}
+
 export function SeoMetaUpdater() {
   const { locale } = useLanguage();
 
@@ -28,10 +43,18 @@ export function SeoMetaUpdater() {
     document.title = seo.title;
     document.documentElement.lang = seo.htmlLang;
 
+    setCanonical(APP_URL);
+
     setMeta("name", "description", seo.description);
     setMeta("property", "og:title", seo.title);
     setMeta("property", "og:description", seo.description);
     setMeta("property", "og:locale", seo.ogLocale);
+    setMeta("property", "og:url", APP_URL);
+    setMeta("property", "og:image", OG_IMAGE);
+
+    setMeta("name", "twitter:title", seo.title);
+    setMeta("name", "twitter:description", seo.description);
+    setMeta("name", "twitter:image", OG_IMAGE);
   }, [locale]);
 
   return null;

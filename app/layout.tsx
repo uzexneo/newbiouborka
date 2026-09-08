@@ -23,11 +23,13 @@ const appUrl = "https://biouborka.uz";
 
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
+  applicationName: appName,
   title: {
     default: `${appName} — Профессиональная биоуборка в Ташкенте`,
     template: `%s | ${appName}`,
   },
   description: appDescription,
+  robots: { index: true, follow: true },
   keywords: [
     "биоуборка",
     "экологичная уборка",
@@ -47,11 +49,18 @@ export const metadata: Metadata = {
     title: `${appName} — Профессиональная биоуборка в Ташкенте`,
     description: appDescription,
     url: appUrl,
+    images: [
+      {
+        url: `${appUrl}/assets/hero-cleaning.png`,
+        alt: appDescription,
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: `${appName} — Профессиональная биоуборка в Ташкенте`,
     description: appDescription,
+    images: [`${appUrl}/assets/hero-cleaning.png`],
   },
   alternates: {
     canonical: appUrl,
