@@ -16,3 +16,7 @@ export const visitSchema = z.object({
   referrer: z.string().max(1000).optional(),
   isNewVisitor: z.boolean(),
 });
+
+export const orderStatusSchema = z.object({
+  orderStatus: z.enum(["application", "order"]),
+});

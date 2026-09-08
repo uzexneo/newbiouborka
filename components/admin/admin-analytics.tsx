@@ -2,7 +2,15 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { BarChart3, Eye, Loader2, Users } from "lucide-react";
+import {
+  BarChart3,
+  Eye,
+  Filter,
+  Loader2,
+  MousePointerClick,
+  Users,
+  Wrench,
+} from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Select,
@@ -24,6 +32,115 @@ const PERIOD_OPTIONS = [
 function formatShortDate(date: string): string {
   const [, m, d] = date.split("-");
   return `${Number(d)}.${Number(m)}`;
+}
+
+function percent(part: number, total: number): string {
+  if (!total) return "0%";
+  return `${((part / total) * 100).toFixed(1)}%`;
+}
+
+function ConversionFunnel({ data }: { data: AnalyticsResponse["funnel"] }) {
+  const steps = [
+    {
+      label: "Посещения",
+      hint: "Визиты сайта за период",
+      value: data.visits,
+    },
+    {
+      label: "Заявки",
+      hint: "Оформленные заявки",
+      value: data.applications,
+    },
+    { label: "Заказы", hint: "Заявки, ставшие заказами", value: data.orders },
+  ];
+  const max = Math.max(1, data.visits);
+
+  return (
+    <div className="space-y-4">
+      {steps.map((step, i) => {
+        const previous = i === 0 ? null : steps[i - 1].value;
+        const conversion =
+          previous !== null ? percent(step.value, previous) : null;
+        const width = Math.max(
+          step.value > 0 ? 6 : 0,
+          (step.value / max) * 100
+        );
+        return (
+          <div key={step.label} className="space-y-1.5">
+            <div className="flex items-baseline justify-between gap-2 text-sm">
+              <span className="font-medium">{step.label}</span>
+              <span className="text-muted-foreground">
+                {step.hint} ·{" "}
+                <span className="font-semibold text-foreground">
+                  {step.value}
+                </span>
+              </span>
+            </div>
+            <div className="h-6 w-full overflow-hidden rounded-md bg-muted">
+              <div
+                className="h-full rounded-md bg-primary transition-all duration-500"
+                style={{ width: `${width}%` }}
+              />
+            </div>
+            {conversion !== null && (
+              <p className="text-xs text-muted-foreground">
+                Конверсия из «{steps[i - 1].label}»:{" "}
+                <span className="font-semibold text-foreground">
+                  {conversion}
+                </span>
+              </p>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function BreakdownCard({
+  title,
+  icon: Icon,
+  items,
+  emptyText,
+}: {
+  title: string;
+  icon: typeof Filter;
+  items: AnalyticsResponse["byService"];
+  emptyText: string;
+}) {
+  const max = Math.max(1, ...items.map((i) => i.count));
+  return (
+    <Card>
+      <CardContent className="pt-6">
+        <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold">
+          <Icon className="h-4 w-4 text-primary" />
+          {title}
+        </h3>
+        {items.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{emptyText}</p>
+        ) : (
+          <div className="space-y-3">
+            {items.map((item) => (
+              <div key={item.label}>
+                <div className="mb-1 flex items-baseline justify-between gap-2 text-sm">
+                  <span className="truncate">{item.label}</span>
+                  <span className="shrink-0 font-semibold">{item.count}</span>
+                </div>
+                <div className="h-2 w-full overflow-hidden rounded bg-muted">
+                  <div
+                    className="h-full rounded bg-primary"
+                    style={{
+                      width: `${Math.max(2, (item.count / max) * 100)}%`,
+                    }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
 }
 
 function AnalyticsBarChart({ days }: { days: AnalyticsResponse["days"] }) {
@@ -152,7 +269,7 @@ export function AdminAnalytics() {
           <Loader2 className="h-5 w-5 animate-spin" />
           <span className="text-sm">Загрузка аналитики...</span>
         </div>
-      ) : data && data.totalVisits > 0 ? (
+      ) : data ? (
         <>
           <div className="grid gap-4 sm:grid-cols-2">
             <Card>
@@ -183,20 +300,47 @@ export function AdminAnalytics() {
             </Card>
           </div>
 
+          {data.days.length > 0 && (
+            <Card>
+              <CardContent className="pt-6">
+                <h3 className="mb-4 text-sm font-semibold">
+                  Динамика посещений по дням
+                </h3>
+                <AnalyticsBarChart days={data.days} />
+              </CardContent>
+            </Card>
+          )}
+
           <Card>
             <CardContent className="pt-6">
-              <h3 className="mb-4 text-sm font-semibold">
-                Динамика посещений по дням
+              <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold">
+                <MousePointerClick className="h-4 w-4 text-primary" />
+                Воронка конверсии: посещение → заявка → заказ
               </h3>
-              <AnalyticsBarChart days={data.days} />
+              <ConversionFunnel data={data.funnel} />
             </CardContent>
           </Card>
+
+          <div className="grid gap-4 lg:grid-cols-2">
+            <BreakdownCard
+              title="Заявки по услугам"
+              icon={Wrench}
+              items={data.byService}
+              emptyText="За выбранный период заявок нет."
+            />
+            <BreakdownCard
+              title="Источники переходов"
+              icon={Filter}
+              items={data.bySource}
+              emptyText="За выбранный период переходов нет."
+            />
+          </div>
         </>
       ) : (
         <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed py-16 text-center">
           <BarChart3 className="h-10 w-10 text-muted-foreground" />
           <p className="text-sm text-muted-foreground">
-            За выбранный период нет данных о посещениях.
+            За выбранный период нет данных.
           </p>
         </div>
       )}

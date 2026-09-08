@@ -59,6 +59,7 @@ export const mockOrders: Order[] = [
     time: "10:00",
     address: "Ташкент, ул. Амира Темура, 15, кв. 12",
     comment: "Желательно два сотрудника, есть маленькие дети.",
+    orderStatus: "order",
     createdAt: new Date("2026-09-01T08:30:00Z").toISOString(),
   },
   {
@@ -70,6 +71,7 @@ export const mockOrders: Order[] = [
     time: "14:00",
     address: "Ташкент, Юнусабадский р-н, ул. Богишамол, 8",
     comment: "",
+    orderStatus: "application",
     createdAt: new Date("2026-09-02T12:10:00Z").toISOString(),
   },
 ];

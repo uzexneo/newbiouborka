@@ -962,5 +962,16 @@ tasks:
       - Видна статистика по источникам переходов
       - Данные помогают понять причины отсутствия откликов и заказов
     id: task-9568
-    status: pending
-    summary: null
+    status: completed
+    summary: >-
+      В раздел «Аналитика» панели управления добавлена воронка конверсии
+      «посещение → заявка → заказ» с конверсией на каждом шаге, а также
+      статистика заявок по услугам и по источникам переходов (прямые,
+      Instagram, Telegram, Google, другие). Для разделения заявок и заказов в
+      модель заявок (lib/models.ts) добавлено поле orderStatus («application» /
+      «order», по умолчанию «заявка»), смену статуса можно выполнять кнопкой в
+      разделе «Заявки клиентов» (components/admin/admin-applications.tsx) через
+      новый PUT /api/admin/orders. Основная реализация данных —
+      app/api/admin/analytics/route.ts (агрегация воронки, byService, bySource,
+      fallback на моки), отображение — components/admin/admin-analytics.tsx.
+      typecheck, lint, build проходят без ошибок.

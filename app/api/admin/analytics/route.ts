@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isDatabaseAvailable } from "@/lib/db";
 import { isAdminRequest } from "@/lib/admin-auth";
-import { getAllVisits } from "@/lib/models";
-import { mockVisits } from "@/lib/mock-data";
+import { getAllOrders, getAllVisits } from "@/lib/models";
+import { mockOrders, mockVisits } from "@/lib/mock-data";
 
 function unauthorized() {
   return NextResponse.json({ error: "Не авторизован" }, { status: 401 });
@@ -11,6 +11,13 @@ function unauthorized() {
 interface VisitLite {
   visitorId: string;
   date: string;
+  referrer?: string;
+}
+
+interface OrderLite {
+  service: string;
+  orderStatus?: "application" | "order";
+  createdAt: string;
 }
 
 export interface AnalyticsDay {
@@ -19,10 +26,24 @@ export interface AnalyticsDay {
   visitors: number;
 }
 
+export interface FunnelData {
+  visits: number;
+  applications: number;
+  orders: number;
+}
+
+export interface BreakdownItem {
+  label: string;
+  count: number;
+}
+
 export interface AnalyticsResponse {
   totalVisits: number;
   uniqueVisitors: number;
   days: AnalyticsDay[];
+  funnel: FunnelData;
+  byService: BreakdownItem[];
+  bySource: BreakdownItem[];
 }
 
 function buildDateRange(days: number): string[] {
@@ -38,14 +59,31 @@ function buildDateRange(days: number): string[] {
   return dates;
 }
 
+function categorizeSource(referrer?: string): string {
+  if (!referrer) return "Прямые заходы";
+  try {
+    const host = new URL(referrer).hostname.toLowerCase();
+    if (host.includes("instagram.com")) return "Instagram";
+    if (host.includes("t.me") || host.includes("telegram.org"))
+      return "Telegram";
+    if (host.includes("google.")) return "Google";
+    return "Другие сайты";
+  } catch {
+    return "Другие сайты";
+  }
+}
+
 function aggregate(
   visits: VisitLite[],
+  orders: OrderLite[],
   fromDate: string,
   toDate: string
 ): AnalyticsResponse {
-  const inRange = visits.filter((v) => v.date >= fromDate && v.date <= toDate);
+  const inRangeVisits = visits.filter(
+    (v) => v.date >= fromDate && v.date <= toDate
+  );
 
-  const uniqueVisitors = new Set(inRange.map((v) => v.visitorId)).size;
+  const uniqueVisitors = new Set(inRangeVisits.map((v) => v.visitorId)).size;
 
   const byDay = new Map<string, { visits: number; visitors: Set<string> }>();
   const dates = buildDateRange(
@@ -62,7 +100,7 @@ function aggregate(
     byDay.set(date, { visits: 0, visitors: new Set() });
   }
 
-  for (const v of inRange) {
+  for (const v of inRangeVisits) {
     const entry = byDay.get(v.date);
     if (!entry) continue;
     entry.visits += 1;
@@ -78,10 +116,43 @@ function aggregate(
     };
   });
 
+  const inRangeOrders = orders.filter((o) => {
+    const date = o.createdAt.slice(0, 10);
+    return date >= fromDate && date <= toDate;
+  });
+  const applications = inRangeOrders.length;
+  const ordersCount = inRangeOrders.filter(
+    (o) => o.orderStatus === "order"
+  ).length;
+
+  const serviceMap = new Map<string, number>();
+  for (const o of inRangeOrders) {
+    serviceMap.set(o.service, (serviceMap.get(o.service) ?? 0) + 1);
+  }
+  const byService: BreakdownItem[] = [...serviceMap.entries()]
+    .map(([label, count]) => ({ label, count }))
+    .sort((a, b) => b.count - a.count);
+
+  const sourceMap = new Map<string, number>();
+  for (const v of inRangeVisits) {
+    const source = categorizeSource(v.referrer);
+    sourceMap.set(source, (sourceMap.get(source) ?? 0) + 1);
+  }
+  const bySource: BreakdownItem[] = [...sourceMap.entries()]
+    .map(([label, count]) => ({ label, count }))
+    .sort((a, b) => b.count - a.count);
+
   return {
-    totalVisits: inRange.length,
+    totalVisits: inRangeVisits.length,
     uniqueVisitors,
     days,
+    funnel: {
+      visits: inRangeVisits.length,
+      applications,
+      orders: ordersCount,
+    },
+    byService,
+    bySource,
   };
 }
 
@@ -95,16 +166,16 @@ export async function GET(request: NextRequest) {
   );
 
   try {
-    const visits = (await isDatabaseAvailable())
-      ? await getAllVisits()
-      : mockVisits;
+    const dbAvailable = await isDatabaseAvailable();
+    const visits = dbAvailable ? await getAllVisits() : mockVisits;
+    const orders = dbAvailable ? await getAllOrders() : mockOrders;
 
     const toDate = new Date().toISOString().split("T")[0];
     const start = new Date(toDate + "T00:00:00Z");
     start.setUTCDate(start.getUTCDate() - (days - 1));
     const fromDate = start.toISOString().split("T")[0];
 
-    return NextResponse.json(aggregate(visits, fromDate, toDate));
+    return NextResponse.json(aggregate(visits, orders, fromDate, toDate));
   } catch (error) {
     console.error("Ошибка получения аналитики:", error);
     return NextResponse.json(
