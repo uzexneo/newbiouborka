@@ -18,7 +18,7 @@ const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
 const appName = "BIOUBORKA.UZ";
 const appDescription =
-  "Экологичная уборка квартир и домов в Ташкенте. Безопасные средства, гипоаллергенно, забота о вашем здоровье.";
+  "Профессиональная биоуборка квартир и домов в Ташкенте. Химчистка мебели и ковров безопасными средствами. Телефон +998 93 375 27 02.";
 const appUrl = "https://biouborka.uz";
 
 export const metadata: Metadata = {

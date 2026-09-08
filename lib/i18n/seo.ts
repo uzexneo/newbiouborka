@@ -11,22 +11,25 @@ export const seoByLocale: Record<Locale, SeoMeta> = {
   ru: {
     htmlLang: "ru",
     ogLocale: "ru_RU",
-    title: "BIOUBORKA.UZ — Профессиональная биоуборка в Ташкенте",
+    title:
+      "Уборка квартир в Ташкенте — BIOUBORKA.UZ | Биоуборка и химчистка мебели",
     description:
-      "Экологичная уборка квартир и домов в Ташкенте. Безопасные средства, гипоаллергенно, забота о вашем здоровье.",
+      "Профессиональная биоуборка квартир и домов в Ташкенте. Химчистка мебели и ковров безопасными средствами. Телефон +998 93 375 27 02. Работаем по всему Ташкенту.",
   },
   uzKrill: {
     htmlLang: "uz",
     ogLocale: "uz_Cyrl",
-    title: "BIOUBORKA.UZ — Тошкентда профессионал био тозалаш",
+    title:
+      "Тошкентда квартира тозалаш — BIOUBORKA.UZ | Био тозалаш ва мебел кимёвий тозалаш",
     description:
-      "Тошкентда квартира ва уйларни экологик тозалаш. Хавфсиз воситалар, гипоаллерген, соғлиғингизга ғамхўрлик.",
+      "Тошкентда квартира ва уйларни профессионал био тозалаш. Мебел ва гиламларни хавфсиз воситалар билан кимёвий тозалаш. Телефон +998 93 375 27 02. Бутун Тошкент бўйлаб ишлаймиз.",
   },
   uzLatin: {
     htmlLang: "uz-latn",
     ogLocale: "uz_Latn",
-    title: "BIOUBORKA.UZ — Toshkentda professional bio tozalash",
+    title:
+      "Toshkentda kvartira tozalash — BIOUBORKA.UZ | Bio tozalash va mebel kimyoviy tozalash",
     description:
-      "Toshkentda kvartira va uylarni ekologik tozalash. Xavfsiz vositalar, gipoallergen, sog'lig'ingizga g'amxo'rlik.",
+      "Toshkentda kvartira va uylarni professional bio tozalash. Mebel va gilamlarni xavfsiz vositalar bilan kimyoviy tozalash. Telefon +998 93 375 27 02. Butun Toshkent bo'ylab ishlaymiz.",
   },
 };

@@ -109,6 +109,7 @@ function buildLocalBusiness() {
       "Профессиональная экологичная уборка квартир и домов в Ташкенте. Био-средства, химчистка мебели и ковров, уборка после ремонта. Безопасно для здоровья.",
     address: {
       "@type": "PostalAddress",
+      streetAddress: DEFAULT_CONTACTS.address,
       addressLocality: "Ташкент",
       addressRegion: "Ташкент",
       addressCountry: "UZ",
