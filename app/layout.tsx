@@ -64,6 +64,12 @@ export const metadata: Metadata = {
   },
   alternates: {
     canonical: appUrl,
+    languages: {
+      ru: appUrl,
+      "uz-Cyrl": `${appUrl}?lang=uzKrill`,
+      "uz-Latn": `${appUrl}?lang=uzLatin`,
+      "x-default": appUrl,
+    },
   },
 };
 

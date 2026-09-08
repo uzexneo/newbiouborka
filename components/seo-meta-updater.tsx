@@ -2,10 +2,9 @@
 
 import { useEffect } from "react";
 import { useLanguage } from "@/lib/i18n/language-provider";
-import { seoByLocale } from "@/lib/i18n/seo";
+import { seoByLocale, getHreflangAlternates, siteUrl } from "@/lib/i18n/seo";
 
-const APP_URL = "https://biouborka.uz";
-const OG_IMAGE = `${APP_URL}/assets/hero-cleaning.png`;
+const OG_IMAGE = `${siteUrl}/assets/hero-cleaning.png`;
 
 function setMeta(
   attr: "name" | "property",
@@ -34,6 +33,29 @@ function setCanonical(href: string): void {
   el.setAttribute("href", href);
 }
 
+function setHreflangLinks(): void {
+  const alternates = getHreflangAlternates();
+
+  document.head
+    .querySelectorAll('link[rel="alternate"][hreflang]')
+    .forEach((el) => el.remove());
+
+  const all = [...alternates, { hreflang: "x-default", href: siteUrl }];
+
+  for (const entry of all) {
+    let el = document.head.querySelector(
+      `link[rel="alternate"][hreflang="${entry.hreflang}"]`
+    ) as HTMLLinkElement | null;
+    if (!el) {
+      el = document.createElement("link");
+      el.setAttribute("rel", "alternate");
+      el.setAttribute("hreflang", entry.hreflang);
+      document.head.appendChild(el);
+    }
+    el.setAttribute("href", entry.href);
+  }
+}
+
 export function SeoMetaUpdater() {
   const { locale } = useLanguage();
 
@@ -43,13 +65,14 @@ export function SeoMetaUpdater() {
     document.title = seo.title;
     document.documentElement.lang = seo.htmlLang;
 
-    setCanonical(APP_URL);
+    setCanonical(seo.url);
+    setHreflangLinks();
 
     setMeta("name", "description", seo.description);
     setMeta("property", "og:title", seo.title);
     setMeta("property", "og:description", seo.description);
     setMeta("property", "og:locale", seo.ogLocale);
-    setMeta("property", "og:url", APP_URL);
+    setMeta("property", "og:url", seo.url);
     setMeta("property", "og:image", OG_IMAGE);
 
     setMeta("name", "twitter:title", seo.title);

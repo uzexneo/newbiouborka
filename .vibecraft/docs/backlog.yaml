@@ -1075,5 +1075,14 @@ tasks:
       - Корректные canonical для каждой языковой версии
       - Поисковики не считают языковые версии дубликатами
     id: task-9955
-    status: pending
-    summary: null
+    status: completed
+    summary: >-
+      Настроено мультиязычное SEO (hreflang + canonical) для трёх языков: ru,
+      узбекская кириллица (uz-Cyrl), узбекская латиница (uz-Latn). В
+      lib/i18n/seo.ts добавлены siteUrl, hreflang-коды и отдельный canonical-URL
+      каждой языковой версии (ru — корень, uzKrill/uzLatin — ?lang=...). В
+      app/layout.tsx в metadata.alternates.languages добавлены SSR-hreflang для
+      всех трёх языков и x-default. components/seo-meta-updater.tsx динамически
+      выставляет canonical текущей локали и обновляет hreflang-ссылки
+      (alternate + x-default), благодаря чему версии не считаются дубликатами.
+      typecheck, lint, build проходят без ошибок.
