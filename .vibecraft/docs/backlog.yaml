@@ -1039,8 +1039,8 @@ tasks:
       - Добавлена FAQ и/или Review разметка
       - Разметка корректно валидируется (Rich Results Test)
     id: task-4314
-    status: pending
-    summary: null
+    status: completed
+    summary: "Добавлена разметка Schema.org (JSON-LD) в lib/seo-jsonld.ts и подключена к главной странице app/page.tsx. Реализованы LocalBusiness с данными компании (телефон, адрес, город Ташкент), Service с ценами через makesOffer, FAQPage с частыми вопросами и Review с aggregateRating на основе отзывов. Разметка выводится в HTML как один корректный JSON-LD блок."
   - title: Локальное SEO для Ташкента и контент под ключевые запросы
     description: "Настроить локальное SEO: указание города Ташкент, телефона и
       адреса в метаданных и разметке; оптимизация заголовков (H1/H2), текстов и

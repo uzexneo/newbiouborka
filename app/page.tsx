@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { HomeContent } from "@/components/home-content";
+import { getSchemaOrgJsonLd } from "@/lib/seo-jsonld";
 
 export const metadata: Metadata = {
   title: "Профессиональная биоуборка в Ташкенте",
@@ -13,5 +14,14 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  return <HomeContent />;
+  const jsonLd = getSchemaOrgJsonLd();
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <HomeContent />
+    </>
+  );
 }
