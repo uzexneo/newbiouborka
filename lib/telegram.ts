@@ -19,11 +19,17 @@ export function buildOrderNotification(order: Order): string {
     `👤 *Имя:* ${order.name}`,
     `📞 *Телефон:* ${order.phone}`,
     `🧹 *Услуга:* ${order.service}`,
-    `📅 *Дата:* ${order.date}`,
-    `🕐 *Время:* ${order.time}`,
-    `📍 *Адрес:* ${order.address}`,
   ];
 
+  if (order.date) {
+    lines.push(`📅 *Дата:* ${order.date}`);
+  }
+  if (order.time) {
+    lines.push(`🕐 *Время:* ${order.time}`);
+  }
+  if (order.address) {
+    lines.push(`📍 *Адрес:* ${order.address}`);
+  }
   if (order.comment) {
     lines.push(`💬 *Комментарий:* ${order.comment}`);
   }
