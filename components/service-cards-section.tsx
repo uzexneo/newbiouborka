@@ -67,7 +67,8 @@ export function ServiceCardsSection() {
               return (
                 <div
                   key={category.id}
-                  className="animate-in fade-in slide-in-from-bottom-4 duration-500"
+                  id={category.id}
+                  className="scroll-mt-24 animate-in fade-in slide-in-from-bottom-4 duration-500"
                 >
                   <div className="flex items-center gap-3 mb-5">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
@@ -88,7 +89,8 @@ export function ServiceCardsSection() {
                     {category.services.map((service, i) => (
                       <article
                         key={service.id}
-                        className="card-hover rounded-xl border bg-card p-5 flex flex-col gap-3 animate-in fade-in slide-in-from-bottom-4 duration-500"
+                        id={service.id}
+                        className="card-hover scroll-mt-24 rounded-xl border bg-card p-5 flex flex-col gap-3 animate-in fade-in slide-in-from-bottom-4 duration-500"
                         style={{ animationDelay: `${i * 60}ms` }}
                       >
                         <h4 className="font-medium leading-snug flex-1">
