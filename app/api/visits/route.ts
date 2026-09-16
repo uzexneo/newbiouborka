@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isDatabaseAvailable } from "@/lib/db";
+import { isDatabaseAvailable, ensureSiteVisitsTable } from "@/lib/db";
 import { createVisit } from "@/lib/models";
 import { visitSchema } from "@/lib/validation";
 
@@ -20,6 +20,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    await ensureSiteVisitsTable();
     const visit = await createVisit({
       ...parsed.data,
       date: new Date().toISOString().split("T")[0],
