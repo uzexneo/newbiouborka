@@ -26,10 +26,9 @@ export async function POST(request: NextRequest) {
     });
     return NextResponse.json(visit, { status: 201 });
   } catch (error) {
-    console.error("Ошибка сохранения посещения:", error);
-    return NextResponse.json(
-      { error: "Не удалось сохранить посещение" },
-      { status: 500 }
-    );
+    // Отсутствие таблицы site_visits или временная недоступность базы не должны
+    // ронять сайт и аналитику — логируем ошибку и возвращаем корректный ответ.
+    console.error("[visits] Ошибка сохранения посещения:", error);
+    return NextResponse.json({ ok: true, saved: false }, { status: 202 });
   }
 }
