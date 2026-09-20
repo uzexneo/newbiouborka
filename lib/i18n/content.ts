@@ -280,6 +280,20 @@ export const ALL_SERVICES: ServiceItemMeta[] = SERVICE_CATEGORIES.flatMap(
   (category) => category.services
 );
 
+// Категории услуг, для которых администратор может загрузить фото процедуры
+// в блоке «Как проходит процедура» (должны совпадать с id в SERVICE_CATEGORIES).
+export const PROCEDURE_CATEGORY_IDS = [
+  "cleaning",
+  "windows",
+  "carpets",
+  "furniture",
+  "mattresses",
+  "leather",
+  "floors",
+  "kitchen",
+  "other",
+] as const;
+
 export interface TextCardMeta {
   icon: LucideIcon;
   titleKey: TranslationKey;

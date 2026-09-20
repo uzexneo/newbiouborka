@@ -16,6 +16,7 @@ import {
   Info,
 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/language-provider";
+import { useSiteContent } from "@/lib/site-content-provider";
 import { SERVICE_CATEGORIES } from "@/lib/i18n/content";
 
 const iconMap: Record<
@@ -37,6 +38,7 @@ const categoryMeta = new Map(SERVICE_CATEGORIES.map((c) => [c.id, c]));
 
 export function ServiceCardsSection() {
   const { t } = useLanguage();
+  const { procedurePhotos } = useSiteContent();
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedService, setSelectedService] = useState<string | undefined>(
     undefined
@@ -102,7 +104,7 @@ export function ServiceCardsSection() {
                       </div>
                       <div className="relative h-48 w-full sm:h-auto sm:w-60 lg:w-64">
                         <Image
-                          src={meta.photo}
+                          src={procedurePhotos[category.id] ?? meta.photo}
                           alt={t(category.titleKey)}
                           fill
                           sizes="(max-width: 640px) 100vw, 240px"
