@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   Leaf,
   ArrowRight,
@@ -50,15 +51,31 @@ export function HomeContent() {
   const { gallery, background, contacts } = useSiteContent();
   const [quickOpen, setQuickOpen] = useState(false);
   const telHref = `tel:+${contacts.phone.replace(/[^\d]/g, "")}`;
+  const isLocalBackground =
+    background.startsWith("/") && !background.startsWith("//");
 
   return (
     <>
       <section className="relative overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: `url("${background}")` }}
-        />
+        {isLocalBackground ? (
+          <div aria-hidden="true" className="absolute inset-0">
+            <Image
+              src={background}
+              alt=""
+              fill
+              priority
+              fetchPriority="high"
+              sizes="100vw"
+              className="object-cover object-center"
+            />
+          </div>
+        ) : (
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-cover bg-center"
+            style={{ backgroundImage: `url("${background}")` }}
+          />
+        )}
         <div aria-hidden="true" className="absolute inset-0 bg-black/60" />
         <div className="relative container mx-auto px-4 py-20 sm:py-28 lg:py-36">
           <div className="max-w-2xl mx-auto text-center space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
