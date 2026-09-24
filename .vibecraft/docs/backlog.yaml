@@ -2164,5 +2164,18 @@ tasks:
     meta:
       quick_implement_marker: quick_implement:call_4c21d061ac1f42388c26e10b
     id: task-8809
-    status: pending
-    summary: null
+    status: completed
+    summary: >-
+      Узбекские зеркальные версии страниц услуг добавлены: маршруты
+      /uz-krill/uslugi/* и /uz-latin/uslugi/* для хаба и всех 9 категорий
+      рендерятся через lib/i18n/translations.ts (ключи services.*, uslugi.*) с
+      фиксированной локалью из URL. Каждая страница имеет уникальные
+      title/description на нужном языке, корректные canonical и hreflang для
+      ru/uz-Cyrl/uz-Latn (lib/i18n/service-pages.ts, app/sitemap.ts уже
+      покрывает хаб и категории всех трёх языков). Исправлен переключатель
+      языка: setLocale в lib/i18n/language-provider.tsx сохраняет текущий
+      подпуть (/uslugi/* <-> /uz-krill/uslugi/* <-> /uz-latin/uslugi/*),
+      добавлен helper localizePathname в lib/i18n/config.ts; SeoMetaUpdater
+      больше не затирает метаданные страниц услуг (обновляет meta только на
+      главной); навигация шапки (Главная, Услуги, якоря) и логотип футера
+      локализованы. typecheck, lint, build проходят без ошибок.
