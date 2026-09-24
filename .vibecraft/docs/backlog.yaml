@@ -2172,5 +2172,21 @@ tasks:
     meta:
       quick_implement_marker: quick_implement:call_f8e59e4eea274dc4b86bad0f
     id: task-1284
-    status: pending
-    summary: null
+    status: completed
+    summary: >-
+      Созданы отдельные страницы услуг для SEO: хаб-каталог /uslugi и 9 страниц
+      категорий (/uslugi/uborka, /uslugi/moyka-okon, /uslugi/ximchistka-kovrov,
+      /uslugi/ximchistka-myagkoy-mebeli, /uslugi/ximchistka-matracev,
+      /uslugi/ximchistka-kozhanoy-mebeli, /uslugi/uhod-za-polami,
+      /uslugi/kuhnya, /uslugi/prochie-uslugi). Каждая страница имеет уникальные
+      H1/title/description с ключевым запросом, Ташкентом, ценой и телефоном
+      +998 93 375 27 02, список услуг с ценами из SERVICE_CATEGORIES, блок «Как
+      проходит процедура», кнопку «Заказать» с предвыбором услуги, FAQ,
+      хлебные крошки, ссылки на другие категории и JSON-LD Service/Offer
+      (числовые цены UZS) + FAQPage/BreadcrumbList. Пункт «Услуги» добавлен в
+      шапку (components/header-nav.tsx), sitemap.ts покрывает хаб и категории с
+      canonical/hreflang (база https://biouborka.uz). Основная реализация:
+      app/uslugi/, components/services-hub-content.tsx,
+      components/services-category-content.tsx, lib/i18n/content.ts
+      (SERVICE_PAGES), lib/i18n/service-pages.ts, lib/i18n/translations.ts,
+      lib/seo-jsonld.ts. typecheck, lint, build проходят без ошибок.
