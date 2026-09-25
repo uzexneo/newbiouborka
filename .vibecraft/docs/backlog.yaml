@@ -2199,5 +2199,16 @@ tasks:
     meta:
       quick_implement_marker: quick_implement:call_9ee7dfcdb28a447ea2708a46
     id: task-7298
-    status: pending
-    summary: null
+    status: completed
+    summary: >-
+      Исправлена загрузка заявок клиентов и устойчивость админ-панели /admin.
+      Корневая причина — запросы к DynamoDB/Yandex Document API не имели
+      серверных таймаутов: при недоступной или медленной БД GET /api/admin/orders
+      зависал либо возвращал 500, из-за чего в разделе «Заявки клиентов»
+      появлялась ошибка или бесконечная загрузка. В lib/db.ts добавлены
+      connectionTimeout/requestTimeout (NodeHttpHandler) и maxAttempts: 2;
+      GET /api/admin/orders и остальные read-маршруты /api/admin/* при сбое БД
+      отдают fallback-данные вместо 500; в lib/api-client.ts таймаут увеличен до
+      25 с; исправлен выход из панели (cookie сессии на path "/" корректно
+      очищается). Заявки отображаются со всеми полями (имя, телефон, услуга,
+      дата, время, адрес, комментарий). typecheck, lint, build — без ошибок.
