@@ -2409,3 +2409,34 @@ tasks:
     meta:
       quick_implement_marker: quick_implement:call_e8cd9904fd1140448c4d92aa
     summary: null
+  - id: task-2528
+    title: "Баг на сайте BIOUBORKA.UZ: обычная форма заказа (модальное окно по
+      кнопке «Заказать» на карточках услуг в прайсе, com..."
+    description: >-
+      Баг на сайте BIOUBORKA.UZ: обычная форма заказа (модальное окно по кнопке
+      «Заказать» на карточках услуг в прайсе, components/order-form-modal.tsx,
+      отправка на /api/orders) отправляет заявку успешно (пользователь видит
+      подтверждение), но владельцу НЕ приходит уведомление в Telegram. При этом
+      «Быстрый заказ» (components/quick-order-modal.tsx) уведомление в Telegram
+      присылает корректно. Значит, в цепочке обычной формы что-то
+      отличается/сломано.
+
+
+      Нужно найти причину (сравнить обработку в order-form-modal.tsx и
+      quick-order-modal.tsx, проверить вызов API /api/orders, payload, обработку
+      ответа, флаг saved, вызывается ли sendTelegramNotification в
+      app/api/orders/route.ts для всех случаев, не блокирует ли что-то отправку
+      именно из обычной формы: лишние поля, валидация, другой payload, ошибка в
+      date/time/address, отличие в service) и исправить, чтобы из ОБЕИХ форм
+      уведомление в Telegram приходило. Проверить lib/telegram.ts
+      (isTelegramConfigured, sendTelegramMessage), переменные окружения
+      TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID.
+
+
+      После исправлений убедиться, что typecheck, lint и build проходят.
+    status: pending
+    acceptance_criteria:
+      - Запрос пользователя выполнен полностью
+    meta:
+      quick_implement_marker: quick_implement:call_952a8adf401a4b7b94206540
+    summary: null
