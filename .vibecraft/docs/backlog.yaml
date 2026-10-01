@@ -2293,5 +2293,5 @@ tasks:
     acceptance_criteria:
       - Запрос пользователя выполнен полностью
     meta:
-      quick_implement_marker: quick_implement:call_2e2b96188e104736b21143a2
+      quick_implement_marker: quick_implement:call_202020ded1754c679feeac9b
     summary: null
