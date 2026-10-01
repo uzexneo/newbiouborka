@@ -2359,3 +2359,53 @@ tasks:
       рендерятся через новый components/procedure-photo.tsx на главной и
       /uslugi/*. Остальные разделы админки проверены, typecheck/lint/build
       проходят."
+  - id: task-8467
+    title: >-
+      Исправить два бага на сайте BIOUBORKA.UZ:
+
+
+      1. Обычная форма заказа (модальное окно, открывается по кнопке «Заказать»
+      ...
+    description: >-
+      Исправить два бага на сайте BIOUBORKA.UZ:
+
+
+      1. Обычная форма заказа (модальное окно, открывается по кнопке «Заказать»
+      на карточках услуг в прайсе, components/order-form-modal.tsx, отправка на
+      /api/orders) — заявка отправляется успешно (пользователь видит
+      подтверждение), НО владельцу НЕ приходит уведомление в Telegram. При этом
+      «Быстрый заказ» (components/quick-order-modal.tsx) уведомление в Telegram
+      присылает корректно. Значит, в цепочке обычной формы что-то
+      отличается/сломано. Нужно найти причину (сравнить обработку в
+      order-form-modal.tsx и quick-order-modal.tsx, проверить вызов API
+      /api/orders, как обрабатывается ответ, флаг saved, вызывается ли
+      sendTelegramNotification в app/api/orders/route.ts для всех случаев, не
+      блокирует ли что-то отправку Telegram именно из обычной формы: например,
+      лишние поля, валидация, другой payload, ошибка в date/time/address,
+      отличие в service, response обработка) и исправить, чтобы из ОБЕИХ форм
+      (обычной и быстрой) уведомление в Telegram приходило. Проверить
+      lib/telegram.ts (isTelegramConfigured, sendTelegramMessage, логи
+      [telegram]), переменные окружения TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID.
+
+
+      2. В панели управления /admin раздел «Фото процедур»
+      (components/admin/admin-procedure-photos.tsx, API
+      app/api/admin/procedure-photos) — загрузка/замена фото для категорий услуг
+      не работает: фото не загружается, невозможно заменить (ни загрузить новое,
+      ни заменить существующее). Нужно найти причину (проверить клиентский
+      компонент, обработку выбора файла, multipart/form-data или base64, API
+      маршрут, сохранение в site_content procedurePhoto:<id>, лимиты DynamoDB,
+      обработку ошибок, авторизацию сессии админа) и исправить, чтобы
+      администратор мог загружать/заменять фото процедур для каждой категории,
+      они сохранялись и отображались на сайте в
+      components/service-cards-section.tsx и
+      components/services-category-content.tsx вместо фото по умолчанию.
+
+
+      После исправлений убедиться, что typecheck, lint и build проходят.
+    status: pending
+    acceptance_criteria:
+      - Запрос пользователя выполнен полностью
+    meta:
+      quick_implement_marker: quick_implement:call_e8cd9904fd1140448c4d92aa
+    summary: null
