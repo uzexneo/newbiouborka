@@ -12,8 +12,11 @@ export const orderSchema = z.object({
 
 export const visitSchema = z.object({
   visitorId: z.string().min(1).max(100),
-  path: z.string().min(1).max(500),
-  referrer: z.string().max(1000).optional(),
+  path: z.string().min(1).max(500).refine(
+    (path) => path.startsWith("/") && !path.startsWith("//"),
+    "Неверный путь страницы"
+  ),
+  referrer: z.string().max(1000).optional().transform((value) => value || undefined),
   isNewVisitor: z.boolean(),
 });
 

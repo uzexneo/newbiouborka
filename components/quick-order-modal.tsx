@@ -103,7 +103,8 @@ export function QuickOrderModal({ open, onOpenChange }: QuickOrderModalProps) {
         body: JSON.stringify(result.data),
       });
 
-      if (!response.ok) {
+      const confirmation = await response.json().catch(() => null);
+      if (!response.ok || confirmation?.saved !== true) {
         throw new Error("save failed");
       }
 

@@ -43,6 +43,15 @@ interface SiteContentValue {
   isDynamic: boolean;
 }
 
+type ContentResponse = PublicContent & {
+  unavailableSections?: (keyof PublicContent)[];
+};
+
+const contentKeys: (keyof PublicContent)[] = [
+  "services", "contacts", "about", "benefits", "testimonials", "gallery",
+  "background", "logo", "logoSize", "procedurePhotos",
+];
+
 const SiteContentContext = createContext<SiteContentValue | null>(null);
 
 export function useSiteContent(): SiteContentValue {
@@ -80,22 +89,54 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/content")
-      .then((res) => {
-        if (!res.ok) throw new Error("content unavailable");
-        return res.json() as Promise<PublicContent>;
-      })
-      .then((data) => {
-        if (!cancelled) {
-          setDynamic(data);
-          setLoaded(true);
+    let controller: AbortController | null = null;
+    let requestId = 0;
+
+    const load = async () => {
+      controller?.abort();
+      controller = new AbortController();
+      const currentId = ++requestId;
+      try {
+        const response = await fetch("/api/content", {
+          cache: "no-store",
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(30_000)]),
+        });
+        if (!response.ok) throw new Error("content unavailable");
+        const data = await response.json() as ContentResponse;
+        if (!cancelled && currentId === requestId) {
+          setDynamic((previous) => {
+            if (!previous || !Array.isArray(data.unavailableSections)) return data;
+            const preserved = Object.fromEntries(
+              data.unavailableSections
+                .filter((key) => contentKeys.includes(key))
+                .map((key) => [key, previous[key]])
+            ) as Partial<PublicContent>;
+            return { ...data, ...preserved };
+          });
         }
-      })
-      .catch(() => {
-        if (!cancelled) setLoaded(true);
-      });
+      } catch {
+        // Keep the most recent content when a refresh fails.
+      } finally {
+        if (!cancelled && currentId === requestId) setLoaded(true);
+      }
+    };
+
+    const refresh = () => { void load(); };
+    const refreshVisible = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    refresh();
+    window.addEventListener("biouborka:content-updated", refresh);
+    window.addEventListener("focus", refreshVisible);
+    window.addEventListener("pageshow", refreshVisible);
+    document.addEventListener("visibilitychange", refreshVisible);
     return () => {
       cancelled = true;
+      controller?.abort();
+      window.removeEventListener("biouborka:content-updated", refresh);
+      window.removeEventListener("focus", refreshVisible);
+      window.removeEventListener("pageshow", refreshVisible);
+      document.removeEventListener("visibilitychange", refreshVisible);
     };
   }, []);
 
