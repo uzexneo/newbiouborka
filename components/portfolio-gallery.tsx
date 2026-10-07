@@ -92,10 +92,10 @@ export function PortfolioGallery({ items }: { items: GalleryItem[] }) {
       >
         {selected && (
           <DialogContent
-            className="w-[calc(100%_-_2rem)] max-w-3xl p-0 overflow-hidden sm:max-w-3xl"
+            className="block w-[calc(100%_-_2rem)] max-w-3xl p-0 overflow-hidden sm:max-w-3xl"
             showCloseButton={false}
           >
-            <div className="relative aspect-[3/4] max-h-[80vh] bg-black">
+            <div className="relative h-[80vh] w-full bg-black">
               {selected.src.startsWith("data:") ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -103,7 +103,7 @@ export function PortfolioGallery({ items }: { items: GalleryItem[] }) {
                   alt={imageTitle(selected)}
                   loading="lazy"
                   decoding="async"
-                  className="h-full w-full object-contain sm:object-cover"
+                  className="h-full w-full object-contain"
                 />
               ) : (
                 <Image
@@ -111,7 +111,7 @@ export function PortfolioGallery({ items }: { items: GalleryItem[] }) {
                   alt={imageTitle(selected)}
                   fill
                   sizes="(max-width: 768px) 100vw, 768px"
-                  className="object-contain sm:object-cover"
+                  className="object-contain"
                 />
               )}
               <DialogTitle className="sr-only">
