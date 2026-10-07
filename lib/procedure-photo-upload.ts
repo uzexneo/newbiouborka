@@ -2,7 +2,7 @@
 
 // Match the server's 640px procedure photo. Send a small JPEG so phone photos
 // do not hit the hosting request-body limit before server compression runs.
-export async function prepareProcedurePhoto(file: File): Promise<File> {
+export async function prepareImageUpload(file: File, maxDimension = 640): Promise<File> {
   const url = URL.createObjectURL(file);
   try {
     const image = await new Promise<HTMLImageElement>((resolve, reject) => {
@@ -23,7 +23,10 @@ export async function prepareProcedurePhoto(file: File): Promise<File> {
       image.src = url;
     });
 
-    const scale = Math.min(1, 640 / Math.max(image.naturalWidth, image.naturalHeight));
+    if (!image.naturalWidth || !image.naturalHeight) {
+      throw new Error("Не удалось прочитать размеры изображения.");
+    }
+    const scale = Math.min(1, maxDimension / Math.max(image.naturalWidth, image.naturalHeight));
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
     canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
@@ -39,11 +42,15 @@ export async function prepareProcedurePhoto(file: File): Promise<File> {
       });
       if (!blob) throw new Error("Не удалось обработать изображение. Выберите другое фото.");
       if (blob.size <= 250_000) {
-        return new File([blob], "procedure.jpg", { type: "image/jpeg" });
+        return new File([blob], "upload.jpg", { type: "image/jpeg" });
       }
     }
     throw new Error("Не удалось уменьшить изображение. Выберите фото меньшего размера.");
   } finally {
     URL.revokeObjectURL(url);
   }
+}
+
+export function prepareProcedurePhoto(file: File): Promise<File> {
+  return prepareImageUpload(file, 640);
 }

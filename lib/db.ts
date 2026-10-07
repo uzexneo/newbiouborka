@@ -127,3 +127,11 @@ export function ensureSiteContentTable(): Promise<void> {
 export function ensureSiteVisitsTable(): Promise<void> {
   return ensureTable(TableName.SITE_VISITS);
 }
+
+export function ensureSiteServicesTable(): Promise<void> {
+  return ensureTable(TableName.SITE_SERVICES);
+}
+
+export function ensureSiteGalleryTable(): Promise<void> {
+  return ensureTable(TableName.SITE_GALLERY);
+}

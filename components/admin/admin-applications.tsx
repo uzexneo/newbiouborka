@@ -19,6 +19,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLanguage } from "@/lib/i18n/language-provider";
 import { SERVICE_CATEGORIES } from "@/lib/i18n/content";
+import { useSiteContent } from "@/lib/site-content-provider";
 
 type OrderStatus = "application" | "order";
 
@@ -50,6 +51,7 @@ function formatDate(iso: string): string {
 
 export function AdminApplications() {
   const { t } = useLanguage();
+  const { services } = useSiteContent();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -64,8 +66,13 @@ export function AdminApplications() {
         map.set(service.id, t(service.titleKey));
       }
     }
+    for (const category of services) {
+      for (const service of category.services) {
+        map.set(service.id, service.name);
+      }
+    }
     return map;
-  }, [t]);
+  }, [services, t]);
 
   const displayServiceName = (value: string): string =>
     serviceNameById.get(value) ?? value;

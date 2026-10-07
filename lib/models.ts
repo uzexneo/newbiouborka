@@ -1,4 +1,4 @@
-import { docClient, ensureSiteOrdersTable } from "./db";
+import { docClient, ensureSiteOrdersTable, ensureSiteContentTable, ensureSiteServicesTable, ensureSiteGalleryTable } from "./db";
 import {
   GetCommand,
   PutCommand,
@@ -158,20 +158,34 @@ export interface SiteContentDoc {
 }
 
 export async function getAllSiteServices(): Promise<SiteService[]> {
-  const result = await docClient.send(
-    new ScanCommand({ TableName: TableName.SITE_SERVICES })
-  );
-  return (result.Items as SiteService[]) ?? [];
+  await ensureSiteServicesTable();
+  const services: SiteService[] = [];
+  let lastKey: Record<string, unknown> | undefined;
+  do {
+    const result = await docClient.send(new ScanCommand({
+      TableName: TableName.SITE_SERVICES, ConsistentRead: true, ExclusiveStartKey: lastKey,
+    }));
+    services.push(...((result.Items as SiteService[]) ?? []));
+    lastKey = result.LastEvaluatedKey;
+  } while (lastKey);
+  return services.sort((a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id));
 }
 
 export async function createSiteService(
-  data: Omit<SiteService, "createdAt" | "updatedAt">
+  data: Omit<SiteService, "createdAt" | "updatedAt">,
+  onlyIfAbsent = false
 ): Promise<SiteService> {
+  await ensureSiteServicesTable();
   const now = new Date().toISOString();
   const service: SiteService = { ...data, createdAt: now, updatedAt: now };
-  await docClient.send(
-    new PutCommand({ TableName: TableName.SITE_SERVICES, Item: service })
-  );
+  try {
+    await docClient.send(new PutCommand({
+      TableName: TableName.SITE_SERVICES, Item: service,
+      ConditionExpression: onlyIfAbsent ? "attribute_not_exists(id)" : undefined,
+    }));
+  } catch (error) {
+    if (!onlyIfAbsent || !(error instanceof Error) || error.name !== "ConditionalCheckFailedException") throw error;
+  }
   return service;
 }
 
@@ -184,6 +198,7 @@ export async function updateSiteService(
     >
   >
 ): Promise<SiteService> {
+  await ensureSiteServicesTable();
   const updateExpr: string[] = [];
   const exprValues: Record<string, unknown> = {};
   const exprNames: Record<string, string> = {};
@@ -209,6 +224,7 @@ export async function updateSiteService(
     new UpdateCommand({
       TableName: TableName.SITE_SERVICES,
       Key: { id },
+      ConditionExpression: "attribute_exists(id)",
       UpdateExpression: `set ${updateExpr.join(", ")}`,
       ExpressionAttributeValues: exprValues,
       ExpressionAttributeNames: exprNames,
@@ -220,6 +236,7 @@ export async function updateSiteService(
 }
 
 export async function deleteSiteService(id: string): Promise<void> {
+  await ensureSiteServicesTable();
   await docClient.send(
     new DeleteCommand({
       TableName: TableName.SITE_SERVICES,
@@ -231,10 +248,12 @@ export async function deleteSiteService(id: string): Promise<void> {
 export async function getSiteContent(
   id: string
 ): Promise<SiteContentDoc | null> {
+  await ensureSiteContentTable();
   const result = await docClient.send(
     new GetCommand({
       TableName: TableName.SITE_CONTENT,
       Key: { id },
+      ConsistentRead: true,
     })
   );
   return (result.Item as SiteContentDoc) ?? null;
@@ -244,6 +263,7 @@ export async function putSiteContent(
   id: string,
   payload: Record<string, unknown>
 ): Promise<SiteContentDoc> {
+  await ensureSiteContentTable();
   const doc: SiteContentDoc = {
     id,
     payload,
@@ -256,6 +276,7 @@ export async function putSiteContent(
 }
 
 export async function deleteSiteContent(id: string): Promise<void> {
+  await ensureSiteContentTable();
   await docClient.send(
     new DeleteCommand({
       TableName: TableName.SITE_CONTENT,
@@ -275,29 +296,52 @@ export interface GalleryPhoto {
 }
 
 export async function getAllGalleryPhotos(): Promise<GalleryPhoto[]> {
-  const result = await docClient.send(
-    new ScanCommand({ TableName: TableName.SITE_GALLERY })
-  );
-  return (result.Items as GalleryPhoto[]) ?? [];
+  await ensureSiteGalleryTable();
+  const photos: GalleryPhoto[] = [];
+  let lastKey: Record<string, unknown> | undefined;
+  do {
+    const result = await docClient.send(new ScanCommand({
+      TableName: TableName.SITE_GALLERY, ConsistentRead: true, ExclusiveStartKey: lastKey,
+    }));
+    photos.push(...((result.Items as GalleryPhoto[]) ?? []));
+    lastKey = result.LastEvaluatedKey;
+  } while (lastKey);
+  return photos.sort((a, b) => b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id));
 }
 
 export async function createGalleryPhoto(
-  data: Omit<GalleryPhoto, "createdAt">
+  data: Omit<GalleryPhoto, "createdAt">,
+  onlyIfAbsent = false
 ): Promise<GalleryPhoto> {
+  await ensureSiteGalleryTable();
   const photo: GalleryPhoto = { ...data, createdAt: new Date().toISOString() };
-  await docClient.send(
-    new PutCommand({ TableName: TableName.SITE_GALLERY, Item: photo })
-  );
+  try {
+    await docClient.send(new PutCommand({
+      TableName: TableName.SITE_GALLERY, Item: photo,
+      ConditionExpression: onlyIfAbsent ? "attribute_not_exists(id)" : undefined,
+    }));
+  } catch (error) {
+    if (!onlyIfAbsent || !(error instanceof Error) || error.name !== "ConditionalCheckFailedException") throw error;
+  }
   return photo;
 }
 
 export async function deleteGalleryPhoto(id: string): Promise<void> {
+  await ensureSiteGalleryTable();
   await docClient.send(
     new DeleteCommand({
       TableName: TableName.SITE_GALLERY,
       Key: { id },
     })
   );
+}
+
+export async function isSiteCollectionInitialized(collection: "services" | "gallery"): Promise<boolean> {
+  return Boolean((await getSiteContent(`collection:${collection}`))?.payload.initialized);
+}
+
+export async function markSiteCollectionInitialized(collection: "services" | "gallery"): Promise<void> {
+  await putSiteContent(`collection:${collection}`, { initialized: true });
 }
 
 // --- Фото процедур (блок «Как проходит процедура») ---

@@ -5,6 +5,7 @@ import {
   getAllProcedurePhotos,
   getAllSiteServices,
   getSiteContent,
+  isSiteCollectionInitialized,
 } from "@/lib/models";
 import { DEFAULT_BACKGROUND } from "@/lib/site-content";
 import type {
@@ -53,7 +54,7 @@ export async function GET() {
   }
 
     const results = await Promise.allSettled([
-      getAllSiteServices(),
+      getAllSiteServices().then(async (items) => items.length > 0 || await isSiteCollectionInitialized("services") ? items : null),
       parseContent<SiteContacts>("contacts", (p) =>
         p && typeof p.phone === "string"
           ? {
@@ -76,7 +77,7 @@ export async function GET() {
       parseContent<SiteTestimonial[]>("testimonials", (p) =>
         Array.isArray(p.items) ? (p.items as SiteTestimonial[]) : null
       ),
-      getAllGalleryPhotos(),
+      getAllGalleryPhotos().then(async (items) => items.length > 0 || await isSiteCollectionInitialized("gallery") ? items : null),
       parseContent<{ src?: string }>("background", (p) =>
         p && typeof p.src === "string" && p.src ? { src: p.src } : null
       ),
@@ -101,7 +102,7 @@ export async function GET() {
       );
     }
 
-    const services = settledValue(results[0]) ?? [];
+    const services = settledValue(results[0]);
     const contacts = settledValue(results[1]);
     const about = settledValue(results[2]);
     const benefits = settledValue(results[3]);
@@ -115,7 +116,7 @@ export async function GET() {
     );
 
     const gallery =
-      galleryDoc && galleryDoc.length > 0
+      galleryDoc != null
         ? galleryDoc.map((photo) => ({
             id: photo.id,
             title: photo.title,
@@ -125,12 +126,11 @@ export async function GET() {
         : null;
 
     const content: PublicContent & { unavailableSections: (keyof PublicContent)[] } = {
-      services: services.length > 0 ? services : null,
+      services,
       contacts,
       about,
-      benefits: benefits && benefits.length > 0 ? benefits : null,
-      testimonials:
-        testimonials && testimonials.length > 0 ? testimonials : null,
+      benefits,
+      testimonials,
       gallery,
       background: background?.src ?? DEFAULT_BACKGROUND,
       logo: logo?.src ?? null,
