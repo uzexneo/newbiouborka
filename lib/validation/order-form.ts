@@ -22,7 +22,7 @@ export function buildQuickOrderSchema(messages: LeadFormMessages) {
       .refine(
         (value) =>
           /^\+?[\d\s().-]+$/.test(value) &&
-          value.replace(/\D/g, "").length >= 7 &&
+          value.replace(/\D/g, "").length >= 9 &&
           value.replace(/\D/g, "").length <= 15,
         messages.phone
       ),

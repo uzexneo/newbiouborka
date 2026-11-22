@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
 import {
@@ -66,6 +66,15 @@ function OrderFormContent({
     Partial<Record<keyof OrderFormData, string>>
   >({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [website, setWebsite] = useState("");
+  const formStartedAt = useRef(Date.now());
+
+  useEffect(() => {
+    if (open) {
+      formStartedAt.current = Date.now();
+      setWebsite("");
+    }
+  }, [open]);
 
   const handleChange = useCallback(
     (field: keyof OrderFormData, value: string) => {
@@ -109,6 +118,8 @@ function OrderFormContent({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...result.data,
+          website,
+          formStartedAt: formStartedAt.current,
           attribution: captureLeadAttribution(),
           service:
             allServices.find((service) => service.id === result.data.service)
@@ -122,7 +133,9 @@ function OrderFormContent({
         throw new Error("save failed");
       }
 
-      trackGenerateLead({ formName: "order", service: result.data.service });
+      if (confirmation?.ignored !== true) {
+        trackGenerateLead({ formName: "order", service: result.data.service });
+      }
 
       setFormData({
         name: "",
@@ -152,6 +165,17 @@ function OrderFormContent({
         </DialogHeader>
         <form onSubmit={handleSubmit}>
           <FieldGroup>
+            <div className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
+              <label htmlFor="order-website">Website</label>
+              <input
+                id="order-website"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                value={website}
+                onChange={(event) => setWebsite(event.target.value)}
+              />
+            </div>
             <Field>
               <FieldLabel htmlFor="order-name">{t("field.name")}</FieldLabel>
               <Input

@@ -150,6 +150,8 @@ const PHONE_SERVICE_CATEGORIES = new Set([
   "other",
 ]);
 
+const TELEGRAM_CLICK_LOCATIONS = ["cleaning_calculator"] as const;
+
 interface PhoneClickParams {
   location: (typeof PHONE_CLICK_LOCATIONS)[number];
   service?: string;
@@ -173,6 +175,35 @@ export function trackPhoneClick({ location, service }: PhoneClickParams): void {
     });
   } catch {
     // Optional analytics must never stop the phone link from opening.
+  }
+}
+
+interface TelegramClickParams {
+  location: (typeof TELEGRAM_CLICK_LOCATIONS)[number];
+  service?: string;
+}
+
+// This measures an attempt to open Telegram, not a conversation or an order.
+export function trackTelegramClick({
+  location,
+  service,
+}: TelegramClickParams): void {
+  if (typeof window === "undefined" || typeof window.gtag !== "function") {
+    return;
+  }
+  if (
+    !isPublicAnalyticsPath(window.location.pathname) ||
+    !TELEGRAM_CLICK_LOCATIONS.includes(location)
+  ) {
+    return;
+  }
+  try {
+    window.gtag("event", "telegram_click", {
+      link_location: location,
+      ...(service && PHONE_SERVICE_CATEGORIES.has(service) ? { service } : {}),
+    });
+  } catch {
+    // Optional tracking must never stop a customer from opening Telegram.
   }
 }
 

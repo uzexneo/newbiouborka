@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
 import { Phone, Mail, Camera, Send, MessageSquare, MapPin } from "lucide-react";
@@ -37,7 +37,7 @@ function buildSchema(messages: ValidationMessages) {
       .refine(
         (value) =>
           /^\+?[\d\s().-]+$/.test(value) &&
-          value.replace(/\D/g, "").length >= 7 &&
+          value.replace(/\D/g, "").length >= 9 &&
           value.replace(/\D/g, "").length <= 15,
         messages.phone
       ),
@@ -64,6 +64,8 @@ export function ContactsSection() {
     Partial<Record<keyof FeedbackFormData, string>>
   >({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [website, setWebsite] = useState("");
+  const formStartedAt = useRef(Date.now());
 
   const handleChange = (field: keyof FeedbackFormData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -101,6 +103,8 @@ export function ContactsSection() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...result.data,
+          website,
+          formStartedAt: formStartedAt.current,
           attribution: captureLeadAttribution(),
         }),
         signal: AbortSignal.timeout(45_000),
@@ -112,7 +116,9 @@ export function ContactsSection() {
       }
 
       toast.success(t("feedback.success"));
-      trackGenerateLead({ formName: "feedback", service: "Обратная связь" });
+      if (confirmation?.ignored !== true) {
+        trackGenerateLead({ formName: "feedback", service: "Обратная связь" });
+      }
       setFormData({ name: "", phone: "", message: "" });
       setErrors({});
     } catch {
@@ -230,6 +236,17 @@ export function ContactsSection() {
                 </div>
                 <form onSubmit={handleSubmit}>
                   <FieldGroup>
+                    <div className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
+                      <label htmlFor="feedback-website">Website</label>
+                      <input
+                        id="feedback-website"
+                        name="website"
+                        tabIndex={-1}
+                        autoComplete="off"
+                        value={website}
+                        onChange={(event) => setWebsite(event.target.value)}
+                      />
+                    </div>
                     <Field>
                       <FieldLabel htmlFor="feedback-name">
                         {t("field.name")}

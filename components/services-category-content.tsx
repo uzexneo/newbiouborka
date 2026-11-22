@@ -17,6 +17,7 @@ import { ServiceCategoryCard } from "@/components/service-category-card";
 import { ProcedurePhoto } from "@/components/procedure-photo";
 import { CleaningOffer } from "@/components/cleaning-offer";
 import { CleaningScope } from "@/components/cleaning-scope";
+import { CleaningPriceCalculator } from "@/components/cleaning-price-calculator";
 import { trackPhoneClick } from "@/lib/analytics";
 import {
   CLEANING_SERVICE_SLUGS,
@@ -51,6 +52,9 @@ export function ServicesCategoryContent({ slug }: { slug: string }) {
     currentCategory?.services.find(
       (service) => service.id === "cleaning-general"
     )?.id ?? currentCategory?.services[0]?.id;
+  const calculatorService = currentCategory?.services.find(
+    (service) => service.id === "cleaning-general"
+  );
   const showPriceNote =
     !!currentCategory?.services.length &&
     currentCategory.services.every((service) => {
@@ -118,6 +122,15 @@ export function ServicesCategoryContent({ slug }: { slug: string }) {
               </button>
             </div>
           )}
+
+          {isCleaning ? (
+            <CleaningPriceCalculator
+              service={calculatorService}
+              phone={contacts.phone}
+              telegram={contacts.telegram}
+              onQuickOrder={() => setQuickOpen(true)}
+            />
+          ) : null}
 
           <section
             aria-labelledby="services-heading"

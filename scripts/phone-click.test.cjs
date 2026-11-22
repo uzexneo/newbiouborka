@@ -100,3 +100,19 @@ test("blocked or failing analytics cannot interrupt the phone link handler", () 
     h.analytics.trackPhoneClick({ location: "floating_call" })
   );
 });
+
+test("Telegram click stays a contact-intent event and does not become a lead", () => {
+  const h = harness();
+  h.analytics.trackTelegramClick({
+    location: "cleaning_calculator",
+    service: "cleaning",
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(h.calls)), [
+    [
+      "event",
+      "telegram_click",
+      { link_location: "cleaning_calculator", service: "cleaning" },
+    ],
+  ]);
+  assert.equal(JSON.stringify(h.calls).includes("generate_lead"), false);
+});
