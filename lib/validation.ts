@@ -5,6 +5,9 @@ import { ORDER_STATUS_VALUES } from "./order-status";
 
 export const orderSchema = z.object({
   ...leadRequestFields,
+  // Honeypot and opening time are anti-bot metadata, never customer data.
+  website: z.string().trim().max(0).optional(),
+  formStartedAt: z.number().int().nonnegative().optional(),
   name: z.string().trim().min(1, "Введите имя").max(100),
   phone: z
     .string()
@@ -14,7 +17,7 @@ export const orderSchema = z.object({
     .refine(
       (value) =>
         /^\+?[\d\s().-]+$/.test(value) &&
-        value.replace(/\D/g, "").length >= 7 &&
+        value.replace(/\D/g, "").length >= 9 &&
         value.replace(/\D/g, "").length <= 15,
       "Введите корректный телефон"
     ),
@@ -26,7 +29,7 @@ export const orderSchema = z.object({
 });
 
 export const feedbackSchema = orderSchema
-  .pick({ name: true, phone: true })
+  .pick({ name: true, phone: true, website: true, formStartedAt: true })
   .extend({
     ...leadRequestFields,
     message: z.string().trim().min(1, "Введите сообщение").max(2000),

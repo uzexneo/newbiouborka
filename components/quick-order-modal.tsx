@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
 import {
@@ -61,6 +61,15 @@ function QuickOrderContent({
     Partial<Record<keyof QuickOrderData, string>>
   >({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [website, setWebsite] = useState("");
+  const formStartedAt = useRef(Date.now());
+
+  useEffect(() => {
+    if (open) {
+      formStartedAt.current = Date.now();
+      setWebsite("");
+    }
+  }, [open]);
 
   const handleChange = useCallback(
     (field: keyof QuickOrderData, value: string) => {
@@ -101,6 +110,8 @@ function QuickOrderContent({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...result.data,
+          website,
+          formStartedAt: formStartedAt.current,
           attribution: captureLeadAttribution(),
           service:
             allServices.find((service) => service.id === result.data.service)
@@ -114,7 +125,9 @@ function QuickOrderContent({
         throw new Error("save failed");
       }
 
-      trackGenerateLead({ formName: "quick", service: result.data.service });
+      if (confirmation?.ignored !== true) {
+        trackGenerateLead({ formName: "quick", service: result.data.service });
+      }
 
       setFormData({ name: "", phone: "", service: preselectedService ?? "" });
       setErrors({});
@@ -136,6 +149,17 @@ function QuickOrderContent({
         </DialogHeader>
         <form onSubmit={handleSubmit}>
           <FieldGroup>
+            <div className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
+              <label htmlFor="quick-website">Website</label>
+              <input
+                id="quick-website"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                value={website}
+                onChange={(event) => setWebsite(event.target.value)}
+              />
+            </div>
             <Field>
               <FieldLabel htmlFor="quick-name">{t("field.name")}</FieldLabel>
               <Input

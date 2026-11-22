@@ -4,6 +4,7 @@ import { createOrder } from "@/lib/models";
 import { isDatabaseAvailable } from "@/lib/db";
 import { sendTelegramNotification } from "@/lib/telegram";
 import { orderSchema } from "@/lib/validation";
+import { isAutomatedLead } from "@/lib/lead-guard";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -17,6 +18,10 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  if (isAutomatedLead(parsed.data)) {
+    return NextResponse.json({ saved: true, ignored: true });
+  }
+
   if (!isDatabaseAvailable()) {
     return NextResponse.json(
       { error: "Не удалось сохранить заявку. Попробуйте ещё раз или позвоните нам.", saved: false },
@@ -26,7 +31,11 @@ export async function POST(request: NextRequest) {
 
   let order: Order;
   try {
-    const result = await createOrder(parsed.data);
+    const { website: _website, formStartedAt: _formStartedAt, ...orderInput } =
+      parsed.data;
+    void _website;
+    void _formStartedAt;
+    const result = await createOrder(orderInput);
     order = result.order;
   } catch (error) {
     console.error("[orders] Ошибка сохранения заявки:", error instanceof Error ? error.name : "UnknownError");

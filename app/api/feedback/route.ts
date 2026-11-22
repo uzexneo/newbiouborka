@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { feedbackSchema } from "@/lib/validation";
 import { isDatabaseAvailable } from "@/lib/db";
 import { createOrder } from "@/lib/models";
+import { isAutomatedLead } from "@/lib/lead-guard";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -16,6 +17,10 @@ export async function POST(request: NextRequest) {
       { error: "Некорректные данные", details: parsed.error.flatten() },
       { status: 400 }
     );
+  }
+
+  if (isAutomatedLead(parsed.data)) {
+    return NextResponse.json({ saved: true, ignored: true });
   }
 
   if (!isDatabaseAvailable()) {

@@ -26,6 +26,7 @@ import {
 } from "@/lib/cleaning-service-pages";
 import { trackPhoneClick } from "@/lib/analytics";
 import { Button } from "@/components/ui/button";
+import { CleaningPriceCalculator } from "@/components/cleaning-price-calculator";
 
 const QuickOrderModal = dynamic(() =>
   import("@/components/quick-order-modal").then(
@@ -162,6 +163,13 @@ export function CleaningServiceContent({
               </div>
             </div>
           </section>
+
+          <CleaningPriceCalculator
+            service={service}
+            phone={contacts.phone}
+            telegram={contacts.telegram}
+            onQuickOrder={() => setQuickOpen(true)}
+          />
 
           <section
             aria-labelledby="cleaning-scope-heading"
