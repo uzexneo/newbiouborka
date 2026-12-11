@@ -10,14 +10,12 @@ import { useLanguage } from "@/lib/i18n/language-provider";
 import { categoryKey, galleryTitleKey } from "@/lib/i18n/content";
 
 export function PortfolioGallery({ items }: { items: GalleryItem[] }) {
-  const { t, locale } = useLanguage();
+  const { t } = useLanguage();
   const [selected, setSelected] = useState<GalleryItem | null>(null);
   const [filter, setFilter] = useState("all");
 
   const filtered =
     filter === "all" ? items : items.filter((item) => item.category === filter);
-  const imageTitle = (item: GalleryItem) =>
-    locale === "ru" ? item.title : t(galleryTitleKey(item.id)) || item.title;
 
   return (
     <>
@@ -48,7 +46,7 @@ export function PortfolioGallery({ items }: { items: GalleryItem[] }) {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {filtered.map((item) => {
-          const title = imageTitle(item);
+          const title = t(galleryTitleKey(item.id)) || item.title;
           return (
             <article
               key={item.id}
@@ -92,30 +90,30 @@ export function PortfolioGallery({ items }: { items: GalleryItem[] }) {
       >
         {selected && (
           <DialogContent
-            className="block w-[calc(100%_-_2rem)] max-w-3xl p-0 overflow-hidden sm:max-w-3xl"
+            className="max-w-3xl p-0 overflow-hidden"
             showCloseButton={false}
           >
-            <div className="relative h-[80vh] w-full bg-black">
+            <div className="relative aspect-[3/4] sm:aspect-auto sm:max-h-[80vh] bg-black">
               {selected.src.startsWith("data:") ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={selected.src}
-                  alt={imageTitle(selected)}
+                  alt={t(galleryTitleKey(selected.id)) || selected.title}
                   loading="lazy"
                   decoding="async"
-                  className="h-full w-full object-contain"
+                  className="h-full w-full object-contain sm:object-cover"
                 />
               ) : (
                 <Image
                   src={selected.src}
-                  alt={imageTitle(selected)}
+                  alt={t(galleryTitleKey(selected.id)) || selected.title}
                   fill
                   sizes="(max-width: 768px) 100vw, 768px"
-                  className="object-contain"
+                  className="object-contain sm:object-cover"
                 />
               )}
               <DialogTitle className="sr-only">
-                {imageTitle(selected)}
+                {t(galleryTitleKey(selected.id)) || selected.title}
               </DialogTitle>
             </div>
             <button

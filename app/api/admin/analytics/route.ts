@@ -1,51 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
 import { isDatabaseAvailable, ensureSiteVisitsTable } from "@/lib/db";
 import { isAdminRequest } from "@/lib/admin-auth";
 import { getAllOrders, getAllVisits } from "@/lib/models";
-import { isPublicAnalyticsPath } from "@/lib/analytics-paths";
-import type { OrderStatus } from "@/lib/order-status";
-import { trafficSource } from "@/lib/traffic-source";
-import {
-  leadQuality,
-  leadSource,
-  matchLeadVisit,
-  summarizeLeadQuality,
-  type ReportableLead,
-  type ReportableVisit,
-} from "@/lib/lead-reporting";
-import {
-  ANALYTICS_TIME_ZONE,
-  analyticsDate,
-  analyticsDateRange,
-} from "@/lib/analytics-dates";
-
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
-
-const responseHeaders = { "Cache-Control": "private, no-store" };
-const periodSchema = z.coerce.number().int().min(1).max(365);
+import { mockOrders, mockVisits } from "@/lib/mock-data";
 
 function unauthorized() {
-  return NextResponse.json(
-    { error: "Не авторизован" },
-    { status: 401, headers: responseHeaders }
-  );
+  return NextResponse.json({ error: "Не авторизован" }, { status: 401 });
 }
 
 interface VisitLite {
-  id?: string;
   visitorId: string;
-  sessionId?: string;
-  path: string;
   date: string;
-  createdAt?: string;
   referrer?: string;
 }
 
-interface OrderLite extends ReportableLead {
+interface OrderLite {
   service: string;
-  orderStatus?: OrderStatus;
+  orderStatus?: "application" | "order";
   createdAt: string;
 }
 
@@ -59,7 +30,6 @@ export interface FunnelData {
   visits: number;
   applications: number;
   orders: number;
-  completed: number;
 }
 
 export interface BreakdownItem {
@@ -74,29 +44,33 @@ export interface AnalyticsResponse {
   funnel: FunnelData;
   byService: BreakdownItem[];
   bySource: BreakdownItem[];
-  byLeadSource: BreakdownItem[];
-  byRealLeadSource: BreakdownItem[];
-  leadQuality: ReturnType<typeof summarizeLeadQuality>;
-  linkedApplications: number;
-  realLinkedApplications: number;
-  realCompletedOrders: number;
-  period: {
-    from: string;
-    to: string;
-    timeZone: typeof ANALYTICS_TIME_ZONE;
-  };
 }
 
-function categorizeSource(visit: VisitLite): string {
-  const params = new URL(visit.path, "https://biouborka.uz").searchParams;
-  return trafficSource({
-    gclid: params.get("gclid") ?? undefined,
-    gbraid: params.get("gbraid") ?? undefined,
-    wbraid: params.get("wbraid") ?? undefined,
-    utm_source: params.get("utm_source") ?? undefined,
-    utm_medium: params.get("utm_medium") ?? undefined,
-    referrer: visit.referrer,
-  });
+function buildDateRange(days: number): string[] {
+  const today = new Date().toISOString().split("T")[0];
+  const start = new Date(today + "T00:00:00Z");
+  start.setUTCDate(start.getUTCDate() - (days - 1));
+  const dates: string[] = [];
+  for (let i = 0; i < days; i++) {
+    const d = new Date(start.toISOString());
+    d.setUTCDate(d.getUTCDate() + i);
+    dates.push(d.toISOString().split("T")[0]);
+  }
+  return dates;
+}
+
+function categorizeSource(referrer?: string): string {
+  if (!referrer) return "Прямые заходы";
+  try {
+    const host = new URL(referrer).hostname.toLowerCase();
+    if (host.includes("instagram.com")) return "Instagram";
+    if (host.includes("t.me") || host.includes("telegram.org"))
+      return "Telegram";
+    if (host.includes("google.")) return "Google";
+    return "Другие сайты";
+  } catch {
+    return "Другие сайты";
+  }
 }
 
 function aggregate(
@@ -105,19 +79,23 @@ function aggregate(
   fromDate: string,
   toDate: string
 ): AnalyticsResponse {
-  const inRangeVisits = visits.flatMap((visit) => {
-    if (!isPublicAnalyticsPath(visit.path)) return [];
-    // Older rows stored the UTC date. Their timestamp gives the correct
-    // calendar day in Tashkent, including visits around midnight.
-    const date = visit.createdAt ? analyticsDate(visit.createdAt) : visit.date;
-    if (!date || date < fromDate || date > toDate) return [];
-    return [{ ...visit, date }];
-  });
+  const inRangeVisits = visits.filter(
+    (v) => v.date >= fromDate && v.date <= toDate
+  );
 
   const uniqueVisitors = new Set(inRangeVisits.map((v) => v.visitorId)).size;
 
   const byDay = new Map<string, { visits: number; visitors: Set<string> }>();
-  const dates = analyticsDateRange(fromDate, toDate);
+  const dates = buildDateRange(
+    Math.max(
+      1,
+      Math.floor(
+        (new Date(toDate + "T00:00:00Z").getTime() -
+          new Date(fromDate + "T00:00:00Z").getTime()) /
+          86_400_000
+      ) + 1
+    )
+  );
   for (const date of dates) {
     byDay.set(date, { visits: 0, visitors: new Set() });
   }
@@ -139,32 +117,13 @@ function aggregate(
   });
 
   const inRangeOrders = orders.filter((o) => {
-    const date = analyticsDate(o.createdAt);
-    return date !== null && date >= fromDate && date <= toDate;
+    const date = o.createdAt.slice(0, 10);
+    return date >= fromDate && date <= toDate;
   });
   const applications = inRangeOrders.length;
-  const quality = summarizeLeadQuality(inRangeOrders);
-  const visitsById = new Map<string, ReportableVisit>();
-  for (const visit of visits) {
-    if (visit.id && visit.createdAt) {
-      visitsById.set(visit.id, {
-        ...visit,
-        id: visit.id,
-        createdAt: visit.createdAt,
-      });
-    }
-  }
-  const linked = inRangeOrders.filter(
-    (order) =>
-      matchLeadVisit(order, visitsById.get(order.attribution?.visitId ?? ""))
-        .status === "matched"
-  );
   const ordersCount = inRangeOrders.filter(
-    (o) => o.orderStatus === "order" || o.orderStatus === "completed"
+    (o) => o.orderStatus === "order"
   ).length;
-  const completedOrders = inRangeOrders.filter(
-    (order) => order.orderStatus === "completed"
-  );
 
   const serviceMap = new Map<string, number>();
   for (const o of inRangeOrders) {
@@ -176,23 +135,12 @@ function aggregate(
 
   const sourceMap = new Map<string, number>();
   for (const v of inRangeVisits) {
-    const source = categorizeSource(v);
+    const source = categorizeSource(v.referrer);
     sourceMap.set(source, (sourceMap.get(source) ?? 0) + 1);
   }
   const bySource: BreakdownItem[] = [...sourceMap.entries()]
     .map(([label, count]) => ({ label, count }))
     .sort((a, b) => b.count - a.count);
-
-  const leadBreakdown = (leads: OrderLite[]): BreakdownItem[] => {
-    const sources = new Map<string, number>();
-    for (const lead of leads) {
-      const source = leadSource(lead);
-      sources.set(source, (sources.get(source) ?? 0) + 1);
-    }
-    return [...sources.entries()]
-      .map(([label, count]) => ({ label, count }))
-      .sort((a, b) => b.count - a.count);
-  };
 
   return {
     totalVisits: inRangeVisits.length,
@@ -202,66 +150,57 @@ function aggregate(
       visits: inRangeVisits.length,
       applications,
       orders: ordersCount,
-      completed: completedOrders.length,
     },
     byService,
     bySource,
-    byLeadSource: leadBreakdown(inRangeOrders),
-    byRealLeadSource: leadBreakdown(
-      inRangeOrders.filter((order) => leadQuality(order) === "real")
-    ),
-    leadQuality: quality,
-    linkedApplications: linked.length,
-    realLinkedApplications: linked.filter(
-      (order) => leadQuality(order) === "real"
-    ).length,
-    realCompletedOrders: completedOrders.filter(
-      (order) => leadQuality(order) === "real"
-    ).length,
-    period: { from: fromDate, to: toDate, timeZone: ANALYTICS_TIME_ZONE },
   };
 }
 
 export async function GET(request: NextRequest) {
   if (!isAdminRequest(request)) return unauthorized();
 
-  const rawDays = new URL(request.url).searchParams.get("days") ?? "30";
-  const parsed = periodSchema.safeParse(rawDays);
-  if (!parsed.success) {
-    return NextResponse.json(
-      { error: "Выберите период от 1 до 365 дней" },
-      { status: 400, headers: responseHeaders }
-    );
-  }
-  if (!isDatabaseAvailable()) {
-    return NextResponse.json(
-      { error: "Статистика временно недоступна" },
-      { status: 503, headers: responseHeaders }
-    );
+  const rawDays = new URL(request.url).searchParams.get("days");
+  const days = Math.min(
+    365,
+    Math.max(1, Number.parseInt(rawDays ?? "30", 10) || 30)
+  );
+
+  async function safeRead<T>(
+    enabled: boolean,
+    read: () => Promise<T>,
+    fallback: T
+  ): Promise<T> {
+    if (!enabled) return fallback;
+    try {
+      return await read();
+    } catch (error) {
+      console.warn(
+        "Не удалось прочитать данные аналитики из базы, использую моки:",
+        error
+      );
+      return fallback;
+    }
   }
 
   try {
-    await ensureSiteVisitsTable();
-    const [visits, orders] = await Promise.all([
-      getAllVisits(),
-      getAllOrders(),
-    ]);
-    const toDate = analyticsDate(new Date())!;
+    const dbAvailable = await isDatabaseAvailable();
+    if (dbAvailable) {
+      await ensureSiteVisitsTable();
+    }
+    const visits = await safeRead(dbAvailable, getAllVisits, mockVisits);
+    const orders = await safeRead(dbAvailable, getAllOrders, mockOrders);
+
+    const toDate = new Date().toISOString().split("T")[0];
     const start = new Date(toDate + "T00:00:00Z");
-    start.setUTCDate(start.getUTCDate() - (parsed.data - 1));
+    start.setUTCDate(start.getUTCDate() - (days - 1));
     const fromDate = start.toISOString().split("T")[0];
 
-    return NextResponse.json(aggregate(visits, orders, fromDate, toDate), {
-      headers: responseHeaders,
-    });
+    return NextResponse.json(aggregate(visits, orders, fromDate, toDate));
   } catch (error) {
-    console.error(
-      "[analytics] Не удалось прочитать статистику:",
-      error instanceof Error ? error.name : "UnknownError"
-    );
+    console.error("Ошибка получения аналитики:", error);
     return NextResponse.json(
-      { error: "Статистика временно недоступна" },
-      { status: 503, headers: responseHeaders }
+      { error: "Ошибка получения аналитики" },
+      { status: 500 }
     );
   }
 }

@@ -1,10 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import {
-  aboutFormSchema,
-  adminContentSaveSchema,
-} from "@/lib/validation/admin-content";
+import { useEffect, useState } from "react";
+import { z } from "zod";
 import { toast } from "sonner";
 import {
   Loader2,
@@ -41,10 +38,14 @@ import {
   type SiteTestimonial,
 } from "@/lib/site-content";
 import { fetchJson } from "@/lib/api-client";
-import { AdminLoadError } from "@/components/admin/admin-load-error";
-import { refreshPublicContent } from "@/lib/site-content-events";
 
 type Tab = "about" | "benefits" | "testimonials";
+
+const aboutSchema = z.object({
+  p1: z.string().min(1, "Заполните текст").max(5000),
+  p2: z.string().max(5000),
+  p3: z.string().max(5000),
+});
 
 const tabs: { id: Tab; label: string; icon: typeof Building2 }[] = [
   { id: "about", label: "О компании", icon: Building2 },
@@ -61,7 +62,6 @@ interface AdminContentResponse {
 export function AdminTexts() {
   const [tab, setTab] = useState<Tab>("about");
   const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   const [about, setAbout] = useState<SiteAbout>({ ...DEFAULT_ABOUT });
@@ -75,31 +75,26 @@ export function AdminTexts() {
     Partial<Record<keyof SiteAbout, string>>
   >({});
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setLoadError(null);
-    try {
-      const data = await fetchJson<AdminContentResponse>("/api/admin/content");
-      if (data.about) setAbout({ ...DEFAULT_ABOUT, ...data.about });
-      if (Array.isArray(data.benefits))
-        setBenefits(data.benefits.map((b) => ({ ...b })));
-      if (Array.isArray(data.testimonials))
-        setTestimonials(data.testimonials.map((r) => ({ ...r })));
-    } catch (error) {
-      setLoadError(
-        error instanceof Error ? error.message : "Не удалось загрузить тексты"
-      );
-    } finally {
-      setLoading(false);
-    }
+  useEffect(() => {
+    (async () => {
+      try {
+        const data =
+          await fetchJson<AdminContentResponse>("/api/admin/content");
+        if (data.about) setAbout({ ...DEFAULT_ABOUT, ...data.about });
+        if (Array.isArray(data.benefits))
+          setBenefits(data.benefits.map((b) => ({ ...b })));
+        if (Array.isArray(data.testimonials))
+          setTestimonials(data.testimonials.map((r) => ({ ...r })));
+      } catch {
+        toast.error("Не удалось загрузить тексты");
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, []);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
-
   const saveAbout = async () => {
-    const parsed = aboutFormSchema.safeParse(about);
+    const parsed = aboutSchema.safeParse(about);
     if (!parsed.success) {
       const errors: Partial<Record<keyof SiteAbout, string>> = {};
       for (const issue of parsed.error.issues) {
@@ -113,26 +108,17 @@ export function AdminTexts() {
   };
 
   const save = async (body: unknown) => {
-    const parsed = adminContentSaveSchema.safeParse(body);
-    if (!parsed.success) {
-      toast.error(
-        parsed.error.issues[0]?.message ?? "Заполните обязательные поля"
-      );
-      return;
-    }
     setSaving(true);
     try {
-      await fetchJson("/api/admin/content", {
+      const response = await fetch("/api/admin/content", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(parsed.data),
+        body: JSON.stringify(body),
       });
-      refreshPublicContent();
+      if (!response.ok) throw new Error("save failed");
       toast.success("Текст сохранён");
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Не удалось сохранить текст"
-      );
+    } catch {
+      toast.error("Не удалось сохранить текст");
     } finally {
       setSaving(false);
     }
@@ -146,16 +132,6 @@ export function AdminTexts() {
       </div>
     );
   }
-
-  if (loadError)
-    return (
-      <AdminLoadError
-        message={loadError}
-        onRetry={() => {
-          void load();
-        }}
-      />
-    );
 
   return (
     <div className="space-y-6">
@@ -369,10 +345,6 @@ export function AdminTexts() {
                   <Star className="h-4 w-4 text-amber-400" />
                   <Select
                     value={String(review.rating)}
-                    items={[5, 4, 3, 2, 1].map((rating) => ({
-                      value: String(rating),
-                      label: `${rating} / 5`,
-                    }))}
                     onValueChange={(value) =>
                       setTestimonials((prev) =>
                         prev.map((r, i) =>

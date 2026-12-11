@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { usePathname } from "next/navigation";
 import { useLanguage } from "@/lib/i18n/language-provider";
-import { localeToPath } from "@/lib/i18n/config";
 import { seoByLocale, getHreflangAlternates, siteUrl } from "@/lib/i18n/seo";
 
 const OG_IMAGE = `${siteUrl}/assets/hero-cleaning.png`;
@@ -60,20 +58,8 @@ function setHreflangLinks(): void {
 
 export function SeoMetaUpdater() {
   const { locale } = useLanguage();
-  const pathname = usePathname();
 
   useEffect(() => {
-    // Leave service, admin and unmatched routes to their server metadata.
-    // A not-found boundary can also render at a known homepage URL.
-    const homePath = localeToPath[locale];
-    const path = pathname.replace(/\/$/, "") || "/";
-    if (
-      path !== homePath ||
-      document.querySelector('[data-page-status="404"]')
-    ) {
-      return;
-    }
-
     const seo = seoByLocale[locale];
 
     document.title = seo.title;
@@ -92,7 +78,7 @@ export function SeoMetaUpdater() {
     setMeta("name", "twitter:title", seo.title);
     setMeta("name", "twitter:description", seo.description);
     setMeta("name", "twitter:image", OG_IMAGE);
-  }, [locale, pathname]);
+  }, [locale]);
 
   return null;
 }

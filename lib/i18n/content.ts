@@ -25,7 +25,7 @@ export const SERVICE_CATEGORIES: ServiceCategoryMeta[] = [
     titleKey: "services.c0.title",
     noteKey: "services.c0.note",
     procedureKey: "services.c0.proc",
-    photo: "/assets/photo_102@03-08-2026_09-58-07.webp",
+    photo: "/assets/photo_102@03-08-2026_09-58-07.jpg",
     services: [
       {
         id: "cleaning-general",
@@ -65,7 +65,7 @@ export const SERVICE_CATEGORIES: ServiceCategoryMeta[] = [
     titleKey: "services.c1.title",
     noteKey: "services.c1.note",
     procedureKey: "services.c1.proc",
-    photo: "/assets/photo_231@03-08-2026_10-01-02.webp",
+    photo: "/assets/photo_231@03-08-2026_10-01-02.jpg",
     services: [
       {
         id: "windows-windows",
@@ -100,7 +100,7 @@ export const SERVICE_CATEGORIES: ServiceCategoryMeta[] = [
     titleKey: "services.c2.title",
     noteKey: "services.c2.note",
     procedureKey: "services.c2.proc",
-    photo: "/assets/photo_147@03-08-2026_09-59-36.webp",
+    photo: "/assets/photo_147@03-08-2026_09-59-36.jpg",
     services: [
       {
         id: "carpets-home",
@@ -120,7 +120,7 @@ export const SERVICE_CATEGORIES: ServiceCategoryMeta[] = [
     titleKey: "services.c3.title",
     noteKey: "services.c3.note",
     procedureKey: "services.c3.proc",
-    photo: "/assets/photo_138@03-08-2026_09-59-36.webp",
+    photo: "/assets/photo_138@03-08-2026_09-59-36.jpg",
     services: [
       {
         id: "furniture-sofa",
@@ -145,7 +145,7 @@ export const SERVICE_CATEGORIES: ServiceCategoryMeta[] = [
     titleKey: "services.c4.title",
     noteKey: "services.c4.note",
     procedureKey: "services.c4.proc",
-    photo: "/assets/photo_191@03-08-2026_09-59-37.webp",
+    photo: "/assets/photo_191@03-08-2026_09-59-37.jpg",
     services: [
       {
         id: "mattresses-single",
@@ -165,7 +165,7 @@ export const SERVICE_CATEGORIES: ServiceCategoryMeta[] = [
     titleKey: "services.c5.title",
     noteKey: "services.c5.note",
     procedureKey: "services.c5.proc",
-    photo: "/assets/photo_216@03-08-2026_09-59-37.webp",
+    photo: "/assets/photo_216@03-08-2026_09-59-37.jpg",
     services: [
       {
         id: "leather-sofa",
@@ -190,7 +190,7 @@ export const SERVICE_CATEGORIES: ServiceCategoryMeta[] = [
     titleKey: "services.c6.title",
     noteKey: "services.c6.note",
     procedureKey: "services.c6.proc",
-    photo: "/assets/photo_125@03-08-2026_09-59-36.webp",
+    photo: "/assets/photo_125@03-08-2026_09-59-36.jpg",
     services: [
       {
         id: "floors-cleaning",
@@ -215,7 +215,7 @@ export const SERVICE_CATEGORIES: ServiceCategoryMeta[] = [
     titleKey: "services.c7.title",
     noteKey: "services.c7.note",
     procedureKey: "services.c7.proc",
-    photo: "/assets/photo_110@03-08-2026_09-58-07.webp",
+    photo: "/assets/photo_110@03-08-2026_09-58-07.jpg",
     services: [
       {
         id: "kitchen-stove",
@@ -245,7 +245,7 @@ export const SERVICE_CATEGORIES: ServiceCategoryMeta[] = [
     titleKey: "services.c8.title",
     noteKey: "services.c8.note",
     procedureKey: "services.c8.proc",
-    photo: "/assets/photo_233@03-08-2026_10-01-02.webp",
+    photo: "/assets/photo_233@03-08-2026_10-01-02.jpg",
     services: [
       {
         id: "other-disinfection",
@@ -279,221 +279,6 @@ export const SERVICE_CATEGORIES: ServiceCategoryMeta[] = [
 export const ALL_SERVICES: ServiceItemMeta[] = SERVICE_CATEGORIES.flatMap(
   (category) => category.services
 );
-
-export interface ServicePageFaqMeta {
-  qKey: TranslationKey;
-  aKey: TranslationKey;
-}
-
-export interface ServicePageMeta {
-  slug: string;
-  categoryId: string;
-  h1Key: TranslationKey;
-  seoTitleKey: TranslationKey;
-  seoDescKey: TranslationKey;
-  introKey: TranslationKey;
-  faq: ServicePageFaqMeta[];
-}
-
-export const SERVICE_PAGES: ServicePageMeta[] = [
-  {
-    slug: "uborka",
-    categoryId: "cleaning",
-    h1Key: "uslugi.uborka.h1",
-    seoTitleKey: "uslugi.uborka.seoTitle",
-    seoDescKey: "uslugi.uborka.seoDesc",
-    introKey: "uslugi.uborka.intro",
-    faq: [
-      { qKey: "uslugi.uborka.faq1q", aKey: "uslugi.uborka.faq1a" },
-      { qKey: "uslugi.uborka.faq2q", aKey: "uslugi.uborka.faq2a" },
-      { qKey: "uslugi.uborka.faq3q", aKey: "uslugi.uborka.faq3a" },
-    ],
-  },
-  {
-    slug: "moyka-okon",
-    categoryId: "windows",
-    h1Key: "uslugi.moyka-okon.h1",
-    seoTitleKey: "uslugi.moyka-okon.seoTitle",
-    seoDescKey: "uslugi.moyka-okon.seoDesc",
-    introKey: "uslugi.moyka-okon.intro",
-    faq: [
-      { qKey: "uslugi.moyka-okon.faq1q", aKey: "uslugi.moyka-okon.faq1a" },
-      { qKey: "uslugi.moyka-okon.faq2q", aKey: "uslugi.moyka-okon.faq2a" },
-      { qKey: "uslugi.moyka-okon.faq3q", aKey: "uslugi.moyka-okon.faq3a" },
-    ],
-  },
-  {
-    slug: "ximchistka-kovrov",
-    categoryId: "carpets",
-    h1Key: "uslugi.ximchistka-kovrov.h1",
-    seoTitleKey: "uslugi.ximchistka-kovrov.seoTitle",
-    seoDescKey: "uslugi.ximchistka-kovrov.seoDesc",
-    introKey: "uslugi.ximchistka-kovrov.intro",
-    faq: [
-      {
-        qKey: "uslugi.ximchistka-kovrov.faq1q",
-        aKey: "uslugi.ximchistka-kovrov.faq1a",
-      },
-      {
-        qKey: "uslugi.ximchistka-kovrov.faq2q",
-        aKey: "uslugi.ximchistka-kovrov.faq2a",
-      },
-      {
-        qKey: "uslugi.ximchistka-kovrov.faq3q",
-        aKey: "uslugi.ximchistka-kovrov.faq3a",
-      },
-    ],
-  },
-  {
-    slug: "ximchistka-myagkoy-mebeli",
-    categoryId: "furniture",
-    h1Key: "uslugi.ximchistka-myagkoy-mebeli.h1",
-    seoTitleKey: "uslugi.ximchistka-myagkoy-mebeli.seoTitle",
-    seoDescKey: "uslugi.ximchistka-myagkoy-mebeli.seoDesc",
-    introKey: "uslugi.ximchistka-myagkoy-mebeli.intro",
-    faq: [
-      {
-        qKey: "uslugi.ximchistka-myagkoy-mebeli.faq1q",
-        aKey: "uslugi.ximchistka-myagkoy-mebeli.faq1a",
-      },
-      {
-        qKey: "uslugi.ximchistka-myagkoy-mebeli.faq2q",
-        aKey: "uslugi.ximchistka-myagkoy-mebeli.faq2a",
-      },
-      {
-        qKey: "uslugi.ximchistka-myagkoy-mebeli.faq3q",
-        aKey: "uslugi.ximchistka-myagkoy-mebeli.faq3a",
-      },
-    ],
-  },
-  {
-    slug: "ximchistka-matracev",
-    categoryId: "mattresses",
-    h1Key: "uslugi.ximchistka-matracev.h1",
-    seoTitleKey: "uslugi.ximchistka-matracev.seoTitle",
-    seoDescKey: "uslugi.ximchistka-matracev.seoDesc",
-    introKey: "uslugi.ximchistka-matracev.intro",
-    faq: [
-      {
-        qKey: "uslugi.ximchistka-matracev.faq1q",
-        aKey: "uslugi.ximchistka-matracev.faq1a",
-      },
-      {
-        qKey: "uslugi.ximchistka-matracev.faq2q",
-        aKey: "uslugi.ximchistka-matracev.faq2a",
-      },
-      {
-        qKey: "uslugi.ximchistka-matracev.faq3q",
-        aKey: "uslugi.ximchistka-matracev.faq3a",
-      },
-    ],
-  },
-  {
-    slug: "ximchistka-kozhanoy-mebeli",
-    categoryId: "leather",
-    h1Key: "uslugi.ximchistka-kozhanoy-mebeli.h1",
-    seoTitleKey: "uslugi.ximchistka-kozhanoy-mebeli.seoTitle",
-    seoDescKey: "uslugi.ximchistka-kozhanoy-mebeli.seoDesc",
-    introKey: "uslugi.ximchistka-kozhanoy-mebeli.intro",
-    faq: [
-      {
-        qKey: "uslugi.ximchistka-kozhanoy-mebeli.faq1q",
-        aKey: "uslugi.ximchistka-kozhanoy-mebeli.faq1a",
-      },
-      {
-        qKey: "uslugi.ximchistka-kozhanoy-mebeli.faq2q",
-        aKey: "uslugi.ximchistka-kozhanoy-mebeli.faq2a",
-      },
-      {
-        qKey: "uslugi.ximchistka-kozhanoy-mebeli.faq3q",
-        aKey: "uslugi.ximchistka-kozhanoy-mebeli.faq3a",
-      },
-    ],
-  },
-  {
-    slug: "uhod-za-polami",
-    categoryId: "floors",
-    h1Key: "uslugi.uhod-za-polami.h1",
-    seoTitleKey: "uslugi.uhod-za-polami.seoTitle",
-    seoDescKey: "uslugi.uhod-za-polami.seoDesc",
-    introKey: "uslugi.uhod-za-polami.intro",
-    faq: [
-      {
-        qKey: "uslugi.uhod-za-polami.faq1q",
-        aKey: "uslugi.uhod-za-polami.faq1a",
-      },
-      {
-        qKey: "uslugi.uhod-za-polami.faq2q",
-        aKey: "uslugi.uhod-za-polami.faq2a",
-      },
-      {
-        qKey: "uslugi.uhod-za-polami.faq3q",
-        aKey: "uslugi.uhod-za-polami.faq3a",
-      },
-    ],
-  },
-  {
-    slug: "kuhnya",
-    categoryId: "kitchen",
-    h1Key: "uslugi.kuhnya.h1",
-    seoTitleKey: "uslugi.kuhnya.seoTitle",
-    seoDescKey: "uslugi.kuhnya.seoDesc",
-    introKey: "uslugi.kuhnya.intro",
-    faq: [
-      { qKey: "uslugi.kuhnya.faq1q", aKey: "uslugi.kuhnya.faq1a" },
-      { qKey: "uslugi.kuhnya.faq2q", aKey: "uslugi.kuhnya.faq2a" },
-      { qKey: "uslugi.kuhnya.faq3q", aKey: "uslugi.kuhnya.faq3a" },
-    ],
-  },
-  {
-    slug: "prochie-uslugi",
-    categoryId: "other",
-    h1Key: "uslugi.prochie-uslugi.h1",
-    seoTitleKey: "uslugi.prochie-uslugi.seoTitle",
-    seoDescKey: "uslugi.prochie-uslugi.seoDesc",
-    introKey: "uslugi.prochie-uslugi.intro",
-    faq: [
-      {
-        qKey: "uslugi.prochie-uslugi.faq1q",
-        aKey: "uslugi.prochie-uslugi.faq1a",
-      },
-      {
-        qKey: "uslugi.prochie-uslugi.faq2q",
-        aKey: "uslugi.prochie-uslugi.faq2a",
-      },
-      {
-        qKey: "uslugi.prochie-uslugi.faq3q",
-        aKey: "uslugi.prochie-uslugi.faq3a",
-      },
-    ],
-  },
-];
-
-export function getServicePageBySlug(
-  slug: string
-): ServicePageMeta | undefined {
-  return SERVICE_PAGES.find((page) => page.slug === slug);
-}
-
-export function getServiceCategoryById(
-  id: string
-): ServiceCategoryMeta | undefined {
-  return SERVICE_CATEGORIES.find((category) => category.id === id);
-}
-
-// Категории услуг, для которых администратор может загрузить фото процедуры
-// в блоке «Как проходит процедура» (должны совпадать с id в SERVICE_CATEGORIES).
-export const PROCEDURE_CATEGORY_IDS = [
-  "cleaning",
-  "windows",
-  "carpets",
-  "furniture",
-  "mattresses",
-  "leather",
-  "floors",
-  "kitchen",
-  "other",
-] as const;
 
 export interface TextCardMeta {
   icon: LucideIcon;
@@ -567,9 +352,6 @@ export const FAQ_ITEMS: FaqMeta[] = [
   { questionKey: "faq.q3", answerKey: "faq.a3" },
   { questionKey: "faq.q4", answerKey: "faq.a4" },
   { questionKey: "faq.q5", answerKey: "faq.a5" },
-  { questionKey: "faq.q6", answerKey: "faq.a6" },
-  { questionKey: "faq.q7", answerKey: "faq.a7" },
-  { questionKey: "faq.q8", answerKey: "faq.a8" },
 ];
 
 export function categoryKey(category: string): TranslationKey {

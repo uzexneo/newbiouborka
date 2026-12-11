@@ -1,16 +1,20 @@
-import { after, NextRequest, NextResponse } from "next/server";
-import type { Order } from "@/lib/models";
-import { createOrder } from "@/lib/models";
+import { NextRequest, NextResponse } from "next/server";
 import { isDatabaseAvailable } from "@/lib/db";
+import { createOrder } from "@/lib/models";
 import { sendTelegramNotification } from "@/lib/telegram";
 import { orderSchema } from "@/lib/validation";
-import { isAutomatedLead } from "@/lib/lead-guard";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
 
 export async function POST(request: NextRequest) {
-  const parsed = orderSchema.safeParse(await request.json().catch(() => null));
+  if (!(await isDatabaseAvailable())) {
+    return NextResponse.json(
+      { error: "Заявки недоступны в статическом режиме" },
+      { status: 503 }
+    );
+  }
+
+  const parsed = orderSchema.safeParse(await request.json());
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Некорректные данные", details: parsed.error.flatten() },
@@ -18,46 +22,25 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  if (isAutomatedLead(parsed.data)) {
-    return NextResponse.json({ saved: true, ignored: true });
-  }
-
-  if (!isDatabaseAvailable()) {
-    return NextResponse.json(
-      { error: "Не удалось сохранить заявку. Попробуйте ещё раз или позвоните нам.", saved: false },
-      { status: 503, headers: { "Retry-After": "30" } }
-    );
-  }
-
-  let order: Order;
   try {
-    const { website: _website, formStartedAt: _formStartedAt, ...orderInput } =
-      parsed.data;
-    void _website;
-    void _formStartedAt;
-    const result = await createOrder(orderInput);
-    order = result.order;
-  } catch (error) {
-    console.error("[orders] Ошибка сохранения заявки:", error instanceof Error ? error.name : "UnknownError");
-    return NextResponse.json(
-      { error: "Не удалось сохранить заявку. Попробуйте ещё раз или позвоните нам.", saved: false },
-      { status: 503, headers: { "Retry-After": "30" } }
-    );
-  }
+    const order = await createOrder(parsed.data);
 
-  // Заявка уже сохранена. Next.js поддерживает выполнение уведомления после
-  // ответа и продлевает жизнь серверного запроса через waitUntil на Vercel.
-  after(async () => {
+    // Отправка уведомления в Telegram не должна ломать сохранение заявки.
     try {
       const sent = await sendTelegramNotification(order);
-      console.info(`[telegram] Уведомление о сохранённой заявке: ${sent ? "успех" : "не удалась"}`);
-    } catch (error) {
-      console.error("[telegram] Ошибка уведомления:", error instanceof Error ? error.name : "UnknownError");
+      console.log(
+        `[telegram] Заявка ${order.id} сохранена; отправка уведомления: ${sent ? "успех" : "не удалась"}`
+      );
+    } catch (notifyError) {
+      console.error("Ошибка отправки уведомления в Telegram:", notifyError);
     }
-  });
 
-  return NextResponse.json(
-    { ...order, saved: true, telegramStatus: "pending" },
-    { status: 201 }
-  );
+    return NextResponse.json(order, { status: 201 });
+  } catch (error) {
+    console.error("Ошибка сохранения заявки:", error);
+    return NextResponse.json(
+      { error: "Не удалось сохранить заявку" },
+      { status: 500 }
+    );
+  }
 }

@@ -6,17 +6,17 @@ import { useSiteContent } from "@/lib/site-content-provider";
 
 export function SiteLogo({ showName }: { showName?: string }) {
   const { logo, logoSize } = useSiteContent();
-  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
 
-  if (logo && logo !== failedSrc) {
+  if (logo && !failed) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
         src={logo}
-        alt={showName ?? "BIOUBORKA.UZ"}
+        alt="Логотип компании"
         style={{ height: logoSize, width: "auto" }}
         className="object-contain"
-        onError={() => setFailedSrc(logo)}
+        onError={() => setFailed(true)}
       />
     );
   }

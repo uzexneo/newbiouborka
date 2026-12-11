@@ -1,19 +1,24 @@
 import type { Metadata } from "next";
 import { HomeContent } from "@/components/home-content";
-import { getSchemaOrgJsonLd, serializeJsonLd } from "@/lib/seo-jsonld";
-import { getServerPublicContent } from "@/lib/server-public-content";
-import { buildHomeMetadata } from "@/lib/i18n/seo";
+import { getSchemaOrgJsonLd } from "@/lib/seo-jsonld";
+import { seoByLocale } from "@/lib/i18n/seo";
 
-export const metadata: Metadata = buildHomeMetadata("ru");
+export const metadata: Metadata = {
+  title: { absolute: seoByLocale.ru.title },
+  description: seoByLocale.ru.description,
+  openGraph: {
+    title: seoByLocale.ru.title,
+    description: seoByLocale.ru.description,
+  },
+};
 
-export default async function HomePage() {
-  const content = await getServerPublicContent();
-  const jsonLd = getSchemaOrgJsonLd("ru", content);
+export default function HomePage() {
+  const jsonLd = getSchemaOrgJsonLd();
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <HomeContent />
     </>

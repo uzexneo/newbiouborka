@@ -1,19 +1,17 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 import {
-  AlertCircle,
   BarChart3,
   Eye,
   Filter,
+  Loader2,
   MousePointerClick,
-  RefreshCw,
   Users,
   Wrench,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   Select,
   SelectContent,
@@ -23,15 +21,13 @@ import {
 } from "@/components/ui/select";
 import type { AnalyticsResponse } from "@/app/api/admin/analytics/route";
 import { fetchJson } from "@/lib/api-client";
-import { AdminLeadCost } from "@/components/admin/admin-lead-cost";
-import { realGoogleAdsInquiries } from "@/lib/lead-cost";
 
 const PERIOD_OPTIONS = [
   { value: 7, label: "7 дней" },
   { value: 14, label: "14 дней" },
   { value: 30, label: "30 дней" },
   { value: 90, label: "90 дней" },
-  { value: 365, label: "365 дней" },
+  { value: 365, label: "Всё время" },
 ];
 
 function formatShortDate(date: string): string {
@@ -39,46 +35,33 @@ function formatShortDate(date: string): string {
   return `${Number(d)}.${Number(m)}`;
 }
 
-function formatPeriodDate(date: string): string {
-  const [year, month, day] = date.split("-");
-  return `${Number(day)}.${Number(month)}.${year}`;
-}
-
 function percent(part: number, total: number): string {
-  if (!total) return "—";
+  if (!total) return "0%";
   return `${((part / total) * 100).toFixed(1)}%`;
 }
 
 function ConversionFunnel({ data }: { data: AnalyticsResponse["funnel"] }) {
   const steps = [
     {
-      label: "Просмотры страниц",
-      hint: "Загрузки страниц и переходы по сайту",
+      label: "Посещения",
+      hint: "Визиты сайта за период",
       value: data.visits,
     },
     {
-      label: "Все обращения",
-      hint: "Включая непроверенные, тестовые и спам",
+      label: "Заявки",
+      hint: "Оформленные заявки",
       value: data.applications,
     },
-    {
-      label: "Отмечено заказами",
-      hint: "Статус в панели, не подтверждение оплаты",
-      value: data.orders,
-    },
-    {
-      label: "Отмечено выполненными",
-      hint: "Заказы со статусом «Выполнен»",
-      value: data.completed,
-    },
+    { label: "Заказы", hint: "Заявки, ставшие заказами", value: data.orders },
   ];
-  const max = Math.max(1, ...steps.map((step) => step.value));
+  const max = Math.max(1, data.visits);
 
   return (
     <div className="space-y-4">
       {steps.map((step, i) => {
+        const previous = i === 0 ? null : steps[i - 1].value;
         const conversion =
-          i === 2 ? percent(data.orders, data.applications) : null;
+          previous !== null ? percent(step.value, previous) : null;
         const width = Math.max(
           step.value > 0 ? 6 : 0,
           (step.value / max) * 100
@@ -102,7 +85,7 @@ function ConversionFunnel({ data }: { data: AnalyticsResponse["funnel"] }) {
             </div>
             {conversion !== null && (
               <p className="text-xs text-muted-foreground">
-                Заявок отмечено как заказы:{" "}
+                Конверсия из «{steps[i - 1].label}»:{" "}
                 <span className="font-semibold text-foreground">
                   {conversion}
                 </span>
@@ -111,10 +94,6 @@ function ConversionFunnel({ data }: { data: AnalyticsResponse["funnel"] }) {
           </div>
         );
       })}
-      <p className="text-xs text-muted-foreground">
-        Статусы показаны для обращений выбранного периода, а не по дате
-        выполнения. Выполнение заказа не подтверждает его оплату.
-      </p>
     </div>
   );
 }
@@ -188,7 +167,7 @@ function AnalyticsBarChart({ days }: { days: AnalyticsResponse["days"] }) {
         viewBox={`0 0 ${width} ${height}`}
         className="h-auto w-full min-w-[480px]"
         role="img"
-        aria-label="График просмотров страниц по дням"
+        aria-label="График динамики посещений по дням"
       >
         {[0.25, 0.5, 0.75].map((ratio) => {
           const y = paddingTop + chartHeight * ratio;
@@ -229,7 +208,7 @@ function AnalyticsBarChart({ days }: { days: AnalyticsResponse["days"] }) {
                   {formatShortDate(day.date)}
                 </text>
               )}
-              <title>{`${day.date}: ${day.visits} просмотров страниц, ${day.visitors} посетителей`}</title>
+              <title>{`${day.date}: ${day.visits} посещений, ${day.visitors} посетителей`}</title>
             </g>
           );
         })}
@@ -242,123 +221,54 @@ export function AdminAnalytics() {
   const [days, setDays] = useState(30);
   const [data, setData] = useState<AnalyticsResponse | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [reload, setReload] = useState(0);
+
+  const load = useCallback(async (period: number) => {
+    try {
+      const result = await fetchJson<AnalyticsResponse>(
+        `/api/admin/analytics?days=${period}`
+      );
+      setData(result);
+    } catch {
+      toast.error("Не удалось загрузить аналитику");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    let active = true;
-    async function load() {
-      try {
-        const result = await fetchJson<AnalyticsResponse>(
-          `/api/admin/analytics?days=${days}`,
-          { cache: "no-store" }
-        );
-        if (active) setData(result);
-      } catch {
-        if (active) {
-          setData(null);
-          setError("Не удалось загрузить статистику. Повторите попытку.");
-        }
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-    void load();
-    return () => {
-      active = false;
-    };
-  }, [days, reload]);
+    setLoading(true);
+    load(days);
+  }, [days, load]);
 
   const handlePeriodChange = (value: string | null) => {
-    if (value !== null && Number(value) !== days) {
-      setData(null);
-      setError(null);
-      setLoading(true);
-      setDays(Number(value));
-    }
-  };
-
-  const refresh = () => {
-    setData(null);
-    setError(null);
-    setLoading(true);
-    setReload((value) => value + 1);
+    if (value !== null) setDays(Number(value));
   };
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="space-y-1 text-sm text-muted-foreground">
-          <p className="flex items-center gap-2">
-            <BarChart3 className="h-4 w-4" />
-            Собственная статистика сайта · время Ташкента
-          </p>
-          <p className="text-xs">
-            Это отдельный отчёт: данные Google Analytics сюда не загружаются.
-          </p>
-          {data && (
-            <p className="text-xs">
-              {formatPeriodDate(data.period.from)}–
-              {formatPeriodDate(data.period.to)}
-            </p>
-          )}
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <BarChart3 className="h-4 w-4" />
+          Посещаемость сайта в выбранном периоде
         </div>
-        <div className="flex items-center gap-2">
-          <Select
-            value={String(days)}
-            items={PERIOD_OPTIONS.map((option) => ({
-              value: String(option.value),
-              label: option.label,
-            }))}
-            onValueChange={handlePeriodChange}
-          >
-            <SelectTrigger size="sm">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {PERIOD_OPTIONS.map((option) => (
-                <SelectItem key={option.value} value={String(option.value)}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={refresh}
-            disabled={loading}
-          >
-            <RefreshCw className="h-4 w-4" />
-            Обновить
-          </Button>
-        </div>
+        <Select value={String(days)} onValueChange={handlePeriodChange}>
+          <SelectTrigger size="sm">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {PERIOD_OPTIONS.map((option) => (
+              <SelectItem key={option.value} value={String(option.value)}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       {loading ? (
-        <div
-          className="space-y-4"
-          role="status"
-          aria-label="Загрузка статистики"
-        >
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Skeleton className="h-28 rounded-xl" />
-            <Skeleton className="h-28 rounded-xl" />
-          </div>
-          <Skeleton className="h-64 rounded-xl" />
-        </div>
-      ) : error ? (
-        <div
-          className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed py-16 text-center"
-          role="alert"
-        >
-          <div className="rounded-full bg-muted p-3">
-            <AlertCircle className="h-6 w-6 text-muted-foreground" />
-          </div>
-          <p className="text-sm text-muted-foreground">{error}</p>
-          <Button variant="outline" size="sm" onClick={refresh}>
-            Повторить загрузку
-          </Button>
+        <div className="flex items-center justify-center gap-3 py-16 text-muted-foreground">
+          <Loader2 className="h-5 w-5 animate-spin" />
+          <span className="text-sm">Загрузка аналитики...</span>
         </div>
       ) : data ? (
         <>
@@ -371,7 +281,7 @@ export function AdminAnalytics() {
                 <div>
                   <p className="text-2xl font-bold">{data.totalVisits}</p>
                   <p className="text-sm text-muted-foreground">
-                    Просмотров страниц
+                    Посещений за период
                   </p>
                 </div>
               </CardContent>
@@ -386,64 +296,16 @@ export function AdminAnalytics() {
                   <p className="text-sm text-muted-foreground">
                     Уникальных посетителей
                   </p>
-                  <p className="text-xs text-muted-foreground">
-                    Посетитель определяется по браузеру
-                  </p>
                 </div>
               </CardContent>
             </Card>
           </div>
 
-          <Card>
-            <CardContent className="space-y-4 pt-6">
-              <h3 className="text-sm font-semibold">Качество обращений</h3>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {[
-                  { label: "Реальные обращения", value: data.leadQuality.real },
-                  { label: "Не проверены", value: data.leadQuality.unreviewed },
-                  { label: "Тестовые", value: data.leadQuality.test },
-                  { label: "Спам", value: data.leadQuality.spam },
-                  {
-                    label: "Обращения с найденным посещением",
-                    value: data.linkedApplications,
-                  },
-                  {
-                    label: "Реальные обращения с найденным посещением",
-                    value: data.realLinkedApplications,
-                  },
-                  {
-                    label: "Выполненные заказы реальных клиентов",
-                    value: data.realCompletedOrders,
-                  },
-                ].map((item) => (
-                  <div key={item.label}>
-                    <p className="text-2xl font-bold">{item.value}</p>
-                    <p className="text-sm text-muted-foreground">
-                      {item.label}
-                    </p>
-                  </div>
-                ))}
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Отметьте качество во вкладке заявок после общения с клиентом.
-                Старые и новые обращения остаются непроверенными, пока вы не
-                выберете качество. Здесь считаются обращения, а не уникальные
-                клиенты.
-              </p>
-            </CardContent>
-          </Card>
-
-          <AdminLeadCost
-            key={`${data.period.from}:${data.period.to}`}
-            periodLabel={`${formatPeriodDate(data.period.from)}–${formatPeriodDate(data.period.to)}`}
-            realInquiries={realGoogleAdsInquiries(data.byRealLeadSource)}
-          />
-
           {data.days.length > 0 && (
             <Card>
               <CardContent className="pt-6">
                 <h3 className="mb-4 text-sm font-semibold">
-                  Просмотры страниц по дням
+                  Динамика посещений по дням
                 </h3>
                 <AnalyticsBarChart days={data.days} />
               </CardContent>
@@ -454,7 +316,7 @@ export function AdminAnalytics() {
             <CardContent className="pt-6">
               <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold">
                 <MousePointerClick className="h-4 w-4 text-primary" />
-                Просмотры и обращения за период
+                Воронка конверсии: посещение → заявка → заказ
               </h3>
               <ConversionFunnel data={data.funnel} />
             </CardContent>
@@ -462,37 +324,18 @@ export function AdminAnalytics() {
 
           <div className="grid gap-4 lg:grid-cols-2">
             <BreakdownCard
-              title="Все обращения по услугам"
+              title="Заявки по услугам"
               icon={Wrench}
               items={data.byService}
               emptyText="За выбранный период заявок нет."
             />
             <BreakdownCard
-              title="Источники просмотров"
+              title="Источники переходов"
               icon={Filter}
               items={data.bySource}
-              emptyText="За выбранный период просмотров нет."
+              emptyText="За выбранный период переходов нет."
             />
           </div>
-          <div className="grid gap-4 lg:grid-cols-2">
-            <BreakdownCard
-              title="Источники всех обращений"
-              icon={Filter}
-              items={data.byLeadSource}
-              emptyText="За выбранный период обращений нет."
-            />
-            <BreakdownCard
-              title="Источники реальных обращений"
-              icon={Users}
-              items={data.byRealLeadSource}
-              emptyText="В выбранном периоде пока нет обращений, отмеченных реальными."
-            />
-          </div>
-          <p className="text-xs text-muted-foreground">
-            Источник определяется по сохранённым меткам перехода. Это не отчёт о
-            конверсиях Google Ads. Для ориентировочного расчёта расходов на
-            реальное обращение используйте калькулятор выше.
-          </p>
         </>
       ) : (
         <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed py-16 text-center">

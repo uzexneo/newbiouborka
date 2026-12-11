@@ -10,7 +10,6 @@ import {
   FileText,
   Images,
   ImageIcon,
-  ImagePlus,
   Inbox,
   LogOut,
   ShieldCheck,
@@ -25,7 +24,6 @@ import {
   CardDescription,
   CardContent,
 } from "@/components/ui/card";
-import { fetchJson } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import { AdminServices } from "@/components/admin/admin-services";
 import { AdminContacts } from "@/components/admin/admin-contacts";
@@ -35,7 +33,6 @@ import { AdminMedia } from "@/components/admin/admin-media";
 import { AdminApplications } from "@/components/admin/admin-applications";
 import { AdminLogo } from "@/components/admin/admin-logo";
 import { AdminAnalytics } from "@/components/admin/admin-analytics";
-import { AdminProcedurePhotos } from "@/components/admin/admin-procedure-photos";
 
 const sections = [
   { id: "overview", label: "Обзор", icon: LayoutDashboard },
@@ -45,7 +42,6 @@ const sections = [
   { id: "gallery", label: "Галерея", icon: Images },
   { id: "media", label: "Фон сайта", icon: ImageIcon },
   { id: "logo", label: "Логотип", icon: ImageIcon },
-  { id: "procedurePhotos", label: "Фото процедур", icon: ImagePlus },
   { id: "applications", label: "Заявки клиентов", icon: Inbox },
   { id: "analytics", label: "Аналитика", icon: BarChart3 },
 ] as const;
@@ -58,7 +54,7 @@ export function AdminPanel() {
 
   const handleLogout = async () => {
     try {
-      await fetchJson("/api/admin/logout", { method: "POST" });
+      await fetch("/api/admin/logout", { method: "POST" });
       toast.success("Вы вышли из панели управления");
       router.refresh();
     } catch {
@@ -116,7 +112,7 @@ export function AdminPanel() {
             </CardTitle>
             <CardDescription>
               {active === "overview"
-                ? "Выберите раздел для редактирования сайта и просмотра заявок."
+                ? "Разделы панели управления будут доступны по мере реализации."
                 : active === "analytics"
                   ? "Статистика посещаемости сайта за выбранный период."
                   : "Изменения сохраняются в базу данных и мгновенно отражаются на сайте."}
@@ -157,8 +153,6 @@ export function AdminPanel() {
               <AdminMedia />
             ) : active === "logo" ? (
               <AdminLogo />
-            ) : active === "procedurePhotos" ? (
-              <AdminProcedurePhotos />
             ) : active === "applications" ? (
               <AdminApplications />
             ) : active === "analytics" ? (

@@ -12,13 +12,7 @@ const loginSchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
-  if (!process.env.ADMIN_PASSWORD) {
-    return NextResponse.json(
-      { error: "Вход администратора не настроен" },
-      { status: 503 }
-    );
-  }
-  const parsed = loginSchema.safeParse(await request.json().catch(() => null));
+  const parsed = loginSchema.safeParse(await request.json());
 
   if (!parsed.success) {
     return NextResponse.json(

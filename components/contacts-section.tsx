@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
 import { Phone, Mail, Camera, Send, MessageSquare, MapPin } from "lucide-react";
@@ -15,11 +15,6 @@ import {
 } from "@/components/ui/field";
 import { useLanguage } from "@/lib/i18n/language-provider";
 import { useSiteContent } from "@/lib/site-content-provider";
-import {
-  captureLeadAttribution,
-  trackGenerateLead,
-  trackPhoneClick,
-} from "@/lib/analytics";
 
 interface ValidationMessages {
   name: string;
@@ -29,23 +24,9 @@ interface ValidationMessages {
 
 function buildSchema(messages: ValidationMessages) {
   return z.object({
-    name: z.string().trim().min(1, messages.name).max(100, messages.name),
-    phone: z
-      .string()
-      .trim()
-      .max(30, messages.phone)
-      .refine(
-        (value) =>
-          /^\+?[\d\s().-]+$/.test(value) &&
-          value.replace(/\D/g, "").length >= 9 &&
-          value.replace(/\D/g, "").length <= 15,
-        messages.phone
-      ),
-    message: z
-      .string()
-      .trim()
-      .min(1, messages.message)
-      .max(2000, messages.message),
+    name: z.string().min(1, messages.name).max(100),
+    phone: z.string().min(1, messages.phone).max(30),
+    message: z.string().min(1, messages.message).max(2000),
   });
 }
 
@@ -64,8 +45,6 @@ export function ContactsSection() {
     Partial<Record<keyof FeedbackFormData, string>>
   >({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [website, setWebsite] = useState("");
-  const formStartedAt = useRef(Date.now());
 
   const handleChange = (field: keyof FeedbackFormData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -74,7 +53,6 @@ export function ContactsSection() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isSubmitting) return;
     setIsSubmitting(true);
 
     const schema = buildSchema({
@@ -101,24 +79,14 @@ export function ContactsSection() {
       const response = await fetch("/api/feedback", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...result.data,
-          website,
-          formStartedAt: formStartedAt.current,
-          attribution: captureLeadAttribution(),
-        }),
-        signal: AbortSignal.timeout(45_000),
+        body: JSON.stringify(result.data),
       });
 
-      const confirmation = await response.json().catch(() => null);
-      if (!response.ok || confirmation?.saved !== true) {
+      if (!response.ok) {
         throw new Error("Request failed");
       }
 
       toast.success(t("feedback.success"));
-      if (confirmation?.ignored !== true) {
-        trackGenerateLead({ formName: "feedback", service: "Обратная связь" });
-      }
       setFormData({ name: "", phone: "", message: "" });
       setErrors({});
     } catch {
@@ -129,7 +97,7 @@ export function ContactsSection() {
   };
 
   return (
-    <section id="contacts" className="scroll-mt-20 border-t bg-muted/30">
+    <section id="contacts" className="border-t bg-muted/30">
       <div className="container mx-auto px-4 py-16 sm:py-20">
         <div className="max-w-5xl mx-auto">
           <div className="text-center space-y-3 mb-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -150,7 +118,6 @@ export function ContactsSection() {
                 <div className="space-y-4">
                   <a
                     href={telHref}
-                    onClick={() => trackPhoneClick({ location: "contacts" })}
                     className="flex items-center gap-3 text-muted-foreground hover:text-foreground transition-colors"
                   >
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
@@ -236,24 +203,9 @@ export function ContactsSection() {
                 </div>
                 <form onSubmit={handleSubmit}>
                   <FieldGroup>
-                    <div className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
-                      <label htmlFor="feedback-website">Website</label>
-                      <input
-                        id="feedback-website"
-                        name="website"
-                        tabIndex={-1}
-                        autoComplete="off"
-                        value={website}
-                        onChange={(event) => setWebsite(event.target.value)}
-                      />
-                    </div>
                     <Field>
-                      <FieldLabel htmlFor="feedback-name">
-                        {t("field.name")}
-                      </FieldLabel>
+                      <FieldLabel>{t("field.name")}</FieldLabel>
                       <Input
-                        id="feedback-name"
-                        autoComplete="name"
                         placeholder={t("field.namePlaceholder")}
                         value={formData.name}
                         onChange={(e) => handleChange("name", e.target.value)}
@@ -263,13 +215,8 @@ export function ContactsSection() {
                     </Field>
 
                     <Field>
-                      <FieldLabel htmlFor="feedback-phone">
-                        {t("field.phone")}
-                      </FieldLabel>
+                      <FieldLabel>{t("field.phone")}</FieldLabel>
                       <Input
-                        id="feedback-phone"
-                        type="tel"
-                        autoComplete="tel"
                         placeholder={t("field.phonePlaceholder")}
                         value={formData.phone}
                         onChange={(e) => handleChange("phone", e.target.value)}
@@ -279,11 +226,8 @@ export function ContactsSection() {
                     </Field>
 
                     <Field>
-                      <FieldLabel htmlFor="feedback-message">
-                        {t("field.message")}
-                      </FieldLabel>
+                      <FieldLabel>{t("field.message")}</FieldLabel>
                       <Textarea
-                        id="feedback-message"
                         placeholder={t("field.messagePlaceholder")}
                         value={formData.message}
                         onChange={(e) =>

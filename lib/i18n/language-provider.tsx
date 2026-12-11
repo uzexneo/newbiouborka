@@ -6,15 +6,13 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useTransition,
+  useState,
 } from "react";
-import { usePathname, useRouter } from "next/navigation";
 import {
   defaultLocale,
-  canLocalizePathname,
+  isLocale,
   languages,
-  localeFromPath,
-  localizeHref,
+  LOCALE_STORAGE_KEY,
   type Locale,
 } from "./config";
 import { dictionaries, type TranslationKey } from "./translations";
@@ -22,7 +20,6 @@ import { dictionaries, type TranslationKey } from "./translations";
 interface LanguageContextValue {
   locale: Locale;
   setLocale: (locale: Locale) => void;
-  isChangingLocale: boolean;
   t: (key: TranslationKey) => string;
 }
 
@@ -31,34 +28,25 @@ const LanguageContext = createContext<LanguageContextValue | undefined>(
 );
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const router = useRouter();
-  const pathname = usePathname();
+  const [locale, setLocaleState] = useState<Locale>(defaultLocale);
 
-  const [isChangingLocale, startTransition] = useTransition();
-  // The URL determines both server-rendered content and client navigation,
-  // including browser Back/Forward. Saved choices must not override RU URLs.
-  const locale = localeFromPath(pathname) ?? defaultLocale;
+  useEffect(() => {
+    const stored = localStorage.getItem(LOCALE_STORAGE_KEY);
+    if (!isLocale(stored)) {
+      return;
+    }
+    const id = requestAnimationFrame(() => setLocaleState(stored));
+    return () => cancelAnimationFrame(id);
+  }, []);
 
-  const setLocale = useCallback(
-    (next: Locale) => {
-      const currentPath = window.location.pathname;
-      if (!canLocalizePathname(currentPath)) {
-        return;
-      }
-      const target = localizeHref(
-        currentPath,
-        next,
-        window.location.search,
-        window.location.hash
-      );
-      const currentHref =
-        currentPath + window.location.search + window.location.hash;
-      if (target !== currentHref) {
-        startTransition(() => router.push(target, { scroll: false }));
-      }
-    },
-    [router]
-  );
+  const setLocale = useCallback((next: Locale) => {
+    setLocaleState(next);
+    try {
+      localStorage.setItem(LOCALE_STORAGE_KEY, next);
+    } catch {
+      // localStorage may be unavailable (e.g. private mode); ignore.
+    }
+  }, []);
 
   useEffect(() => {
     const htmlLang =
@@ -72,8 +60,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ locale, setLocale, isChangingLocale, t }),
-    [locale, setLocale, isChangingLocale, t]
+    () => ({ locale, setLocale, t }),
+    [locale, setLocale, t]
   );
 
   return (

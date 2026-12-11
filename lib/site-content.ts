@@ -4,9 +4,9 @@
 
 import type { GalleryItem } from "./gallery-data";
 
-export const DEFAULT_BACKGROUND = "/assets/hero-cleaning.webp";
+export const DEFAULT_BACKGROUND = "/assets/hero-cleaning.png";
 
-export const DEFAULT_LOGO = "/assets/logo.webp";
+export const DEFAULT_LOGO = "/assets/logo.png";
 
 export const DEFAULT_LOGO_SIZE = 44;
 
@@ -61,15 +61,14 @@ export interface PublicContent {
   background: string | null;
   logo: string | null;
   logoSize?: number | null;
-  procedurePhotos?: Record<string, string> | null;
 }
 
 export const DEFAULT_CONTACTS: SiteContacts = {
   phone: "+998 93 375 27 02",
   instagram: "https://www.instagram.com/biouborka.uz",
   telegram: "https://t.me/biouborka_uz",
-  email: "buborka@bk.ru",
-  address: "Ташкент, улица Авлиё Ота, 37",
+  email: "info@biouborka.uz",
+  address: "Ташкент, Узбекистан",
 };
 
 export const DEFAULT_ABOUT: SiteAbout = {

@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Image from "next/image";
 import { OrderFormModal } from "@/components/order-form-modal";
-import { ProcedurePhoto } from "@/components/procedure-photo";
 import {
   Home,
   Droplets,
@@ -17,10 +16,7 @@ import {
   Info,
 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/language-provider";
-import { useSiteContent } from "@/lib/site-content-provider";
-import { SERVICE_CATEGORIES, SERVICE_PAGES } from "@/lib/i18n/content";
-import { serviceCategoryPath } from "@/lib/i18n/service-pages";
-import { cleaningServicePath } from "@/lib/cleaning-service-pages";
+import { SERVICE_CATEGORIES } from "@/lib/i18n/content";
 
 const iconMap: Record<
   string,
@@ -40,8 +36,7 @@ const iconMap: Record<
 const categoryMeta = new Map(SERVICE_CATEGORIES.map((c) => [c.id, c]));
 
 export function ServiceCardsSection() {
-  const { t, locale } = useLanguage();
-  const { procedurePhotos, services } = useSiteContent();
+  const { t } = useLanguage();
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedService, setSelectedService] = useState<string | undefined>(
     undefined
@@ -54,10 +49,7 @@ export function ServiceCardsSection() {
 
   return (
     <>
-      <section
-        id="services"
-        className="container mx-auto scroll-mt-20 px-4 py-16 sm:py-20"
-      >
+      <section id="services" className="container mx-auto px-4 py-16 sm:py-20">
         <div className="max-w-5xl mx-auto">
           <div className="text-center space-y-3 mb-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
             <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
@@ -69,22 +61,10 @@ export function ServiceCardsSection() {
           </div>
 
           <div className="space-y-12">
-            {services.map((category) => {
+            {SERVICE_CATEGORIES.map((category) => {
               const meta = categoryMeta.get(category.id);
-              const categoryPage = SERVICE_PAGES.find(
-                (page) => page.categoryId === category.id
-              );
               const Icon = iconMap[meta?.icon ?? ""] ?? Sparkles;
-              const note =
-                meta &&
-                category.services.every((service) => {
-                  const original = meta.services.find(
-                    (item) => item.id === service.id
-                  );
-                  return original && service.price === t(original.priceKey);
-                })
-                  ? t(meta.noteKey)
-                  : undefined;
+              const note = meta ? t(meta.noteKey) : undefined;
               return (
                 <div
                   key={category.id}
@@ -97,19 +77,7 @@ export function ServiceCardsSection() {
                     </div>
                     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                       <h3 className="text-xl font-semibold tracking-tight sm:text-2xl">
-                        {categoryPage ? (
-                          <Link
-                            href={serviceCategoryPath(
-                              categoryPage.slug,
-                              locale
-                            )}
-                            className="hover:text-primary hover:underline"
-                          >
-                            {category.title}
-                          </Link>
-                        ) : (
-                          category.title
-                        )}
+                        {t(category.titleKey)}
                       </h3>
                       {note && (
                         <span className="text-sm font-medium text-primary">
@@ -133,10 +101,12 @@ export function ServiceCardsSection() {
                         </p>
                       </div>
                       <div className="relative h-48 w-full sm:h-auto sm:w-60 lg:w-64">
-                        <ProcedurePhoto
-                          src={procedurePhotos[category.id] ?? meta.photo}
-                          alt={category.title}
+                        <Image
+                          src={meta.photo}
+                          alt={t(category.titleKey)}
+                          fill
                           sizes="(max-width: 640px) 100vw, 240px"
+                          className="object-cover"
                         />
                       </div>
                     </div>
@@ -151,25 +121,10 @@ export function ServiceCardsSection() {
                         style={{ animationDelay: `${i * 60}ms` }}
                       >
                         <h4 className="font-medium leading-snug flex-1">
-                          {service.id === "cleaning-general" ||
-                          service.id === "cleaning-renovation" ? (
-                            <Link
-                              href={cleaningServicePath(
-                                service.id === "cleaning-general"
-                                  ? "generalnaya"
-                                  : "posle-remonta",
-                                locale
-                              )}
-                              className="hover:text-primary hover:underline"
-                            >
-                              {service.name}
-                            </Link>
-                          ) : (
-                            service.name
-                          )}
+                          {t(service.titleKey)}
                         </h4>
                         <div className="text-base font-bold text-primary">
-                          {service.price}
+                          {t(service.priceKey)}
                         </div>
                         <button
                           type="button"

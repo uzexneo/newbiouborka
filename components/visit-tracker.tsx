@@ -1,68 +1,63 @@
 "use client";
 
-import { Suspense, useEffect, useRef } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
-import { captureLeadAttribution } from "@/lib/analytics";
-import { visitSchema } from "@/lib/validation";
-import {
-  confirmBrowserVisit,
-  getBrowserVisit,
-  isNewBrowserVisitor,
-} from "@/lib/visit-context";
-import { submitVisitWithRetry } from "@/lib/visit-tracking";
+import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 
-function PublicVisitTracker() {
-  const pathname = usePathname();
-  const search = useSearchParams().toString();
-  const pending = useRef(new Set<string>());
-  const confirmed = useRef(new Set<string>());
-  const queue = useRef<Promise<void>>(Promise.resolve());
+const VISITOR_KEY = "biouborka.visitorId";
 
-  useEffect(() => {
-    const visit = getBrowserVisit();
-    if (
-      !visit ||
-      pending.current.has(visit.visitId) ||
-      confirmed.current.has(visit.visitId)
-    )
-      return;
-    captureLeadAttribution();
-    pending.current.add(visit.visitId);
-    // Serial saves prevent rapid navigation from counting one visitor as new
-    // on several pages. A failed save leaves the identity unconfirmed.
-    const send = async () => {
-      try {
-        const parsed = visitSchema.safeParse({
-          ...visit,
-          isNewVisitor: isNewBrowserVisitor(visit.visitorId),
-        });
-        if (!parsed.success) return;
-        if (await submitVisitWithRetry(parsed.data)) {
-          confirmBrowserVisit(visit);
-          confirmed.current.add(visit.visitId);
-          if (confirmed.current.size > 100) {
-            const oldest = confirmed.current.values().next().value;
-            if (oldest) confirmed.current.delete(oldest);
-          }
-        } else {
-          console.warn("[visits] Посещение не сохранено");
-        }
-      } catch {
-        console.warn("[visits] Посещение не сохранено: запрос не завершён");
-      } finally {
-        pending.current.delete(visit.visitId);
-      }
-    };
-    queue.current = queue.current.then(send, send);
-  }, [pathname, search]);
+function createId(): string {
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
+    return crypto.randomUUID();
+  }
+  return `v-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+}
 
-  return null;
+function getOrCreateVisitorId(): { id: string; isNew: boolean } {
+  if (typeof window === "undefined") return { id: "", isNew: false };
+  try {
+    const existing = window.localStorage.getItem(VISITOR_KEY);
+    if (existing) return { id: existing, isNew: false };
+    const id = createId();
+    window.localStorage.setItem(VISITOR_KEY, id);
+    return { id, isNew: true };
+  } catch {
+    return { id: createId(), isNew: true };
+  }
 }
 
 export function VisitTracker() {
-  return (
-    <Suspense fallback={null}>
-      <PublicVisitTracker />
-    </Suspense>
-  );
+  const pathname = usePathname();
+  const visitorIdRef = useRef<string>("");
+  const isNewRef = useRef(false);
+
+  useEffect(() => {
+    if (visitorIdRef.current === "") {
+      const result = getOrCreateVisitorId();
+      visitorIdRef.current = result.id;
+      isNewRef.current = result.isNew;
+    }
+
+    const send = () => {
+      const payload = {
+        visitorId: visitorIdRef.current,
+        path: window.location.pathname + window.location.search,
+        referrer: document.referrer || undefined,
+        isNewVisitor: isNewRef.current,
+      };
+
+      fetch("/api/visits", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        keepalive: true,
+      }).catch(() => {});
+    };
+
+    send();
+  }, [pathname]);
+
+  return null;
 }

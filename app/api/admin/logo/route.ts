@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { isDatabaseAvailable } from "@/lib/db";
 import { isAdminRequest } from "@/lib/admin-auth";
 import {
@@ -6,11 +7,11 @@ import {
   getSiteContent,
   putSiteContent,
 } from "@/lib/models";
-import { imageFileToDataUrl } from "@/lib/media";
-import {
-  imageUploadSchema,
-  logoSizeSchema,
-} from "@/lib/validation/admin-content";
+import { imageFileToDataUrl, isImageFile, MAX_UPLOAD_BYTES } from "@/lib/media";
+
+const logoSizeSchema = z.object({
+  size: z.number().int().min(20).max(200).nullable(),
+});
 
 function unauthorized() {
   return NextResponse.json({ error: "Не авторизован" }, { status: 401 });
@@ -28,33 +29,21 @@ async function readLogoPayload() {
   return { src, size, payload };
 }
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
-
 export async function GET(request: NextRequest) {
   if (!isAdminRequest(request)) return unauthorized();
 
   if (!(await isDatabaseAvailable())) {
-    return NextResponse.json(
-      { error: "Подключение к базе данных не настроено" },
-      { status: 503 }
-    );
+    return NextResponse.json({ src: null, size: null });
   }
 
   try {
     const { src, size } = await readLogoPayload();
-    return NextResponse.json(
-      { src, size },
-      { headers: { "Cache-Control": "private, no-store" } }
-    );
+    return NextResponse.json({ src, size });
   } catch (error) {
-    console.error(
-      "Ошибка получения логотипа:",
-      error instanceof Error ? error.name : "UnknownError"
-    );
+    console.error("Ошибка получения логотипа:", error);
     return NextResponse.json(
-      { error: "Не удалось загрузить сохранённое изображение" },
-      { status: 503 }
+      { error: "Ошибка получения логотипа" },
+      { status: 500 }
     );
   }
 }
@@ -72,32 +61,34 @@ export async function POST(request: NextRequest) {
     const form = await request.formData();
     const file = form.get("file");
 
-    const parsed = imageUploadSchema.safeParse({ file });
-    if (!parsed.success) {
+    if (!(file instanceof File)) {
       return NextResponse.json(
-        {
-          error: parsed.error.issues[0]?.message ?? "Некорректное изображение",
-        },
+        { error: "Файл изображения обязателен" },
         { status: 400 }
       );
     }
 
-    const src = await imageFileToDataUrl(parsed.data.file, 512);
+    if (!isImageFile(file)) {
+      return NextResponse.json(
+        { error: "Можно загружать только изображения" },
+        { status: 400 }
+      );
+    }
+
+    if (file.size > MAX_UPLOAD_BYTES) {
+      return NextResponse.json(
+        { error: "Файл слишком большой (максимум 10 МБ)" },
+        { status: 400 }
+      );
+    }
+
+    const src = await imageFileToDataUrl(file, 512);
     const { payload } = await readLogoPayload();
     const size = typeof payload.size === "number" ? payload.size : null;
     await putSiteContent("logo", { src, size });
 
     return NextResponse.json({ src, size }, { status: 201 });
   } catch (error) {
-    if (error instanceof Error && error.message.startsWith("IMAGE_")) {
-      return NextResponse.json(
-        {
-          error:
-            "Не удалось обработать изображение. Выберите JPEG, PNG или WebP меньшего размера.",
-        },
-        { status: 400 }
-      );
-    }
     console.error("Ошибка загрузки логотипа:", error);
     return NextResponse.json(
       { error: "Ошибка загрузки логотипа" },
