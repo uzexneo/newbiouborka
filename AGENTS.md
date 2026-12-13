@@ -16,6 +16,16 @@
 - Yandex Cloud Document API is DynamoDB-compatible; existing plumbing is already set up.
 - Internet access is available. Prefer official sources for framework/block lookups and keep local fallback paths when external access fails.
 
+## Secrets And Preview Cookies
+
+- Write server-side application code that uses `process.env.<NAME>` with the environment variable names specified in the task (for example, `process.env.CRM_API_TOKEN`). The running application resolves secret values at runtime.
+- As the development agent, never read, extract, inspect, or print secret values yourself. Do not retrieve them through tools, shell commands, environment dumps, or ad hoc scripts.
+- Never put secret values in .env files, source code, configuration, logs, documentation, client code, or browser storage.
+- Never ask the user to send secret values in chat. If the application reports missing credentials, report only the required variable names so they can be supplied through VibeCraft's secure form.
+- Project secrets reach the runtime asynchronously. If the application reports that a just-saved variable is missing, report that the environment may still be updating; do not replace it with a hardcoded value or an .env file.
+- Name every application cookie `__Host-vibecraft-<purpose>` (for example, `__Host-vibecraft-session`). Preview only forwards cookies with this exact prefix.
+- Every such cookie must have `Secure` and `Path=/`. Do not set Domain. Preserve this contract when setting, replacing, or deleting cookies, including during local development.
+
 ## Request Classification
 
 Before building, classify the request:
@@ -196,3 +206,7 @@ const d = new Date(today + "T00:00:00Z");
 d.setUTCDate(d.getUTCDate() - 1);
 const yesterday = d.toISOString().split("T")[0];
 ```
+
+## PWA And Offline Support
+
+For PWA, home-screen installation, "установка сайта как приложения", or offline support, use the [pwa skill](.opencode/skills/pwa/SKILL.md).

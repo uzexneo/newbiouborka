@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { LocalizedHomeLink } from "@/components/localized-home-link";
+import { LocaleDocument } from "@/components/locale-document";
 import "./globals.css";
 import { Geist } from "next/font/google";
 import { cn } from "@/lib/utils";
@@ -8,19 +9,20 @@ import { LanguageSwitcher } from "@/components/language-switcher";
 import { HeaderNav } from "@/components/header-nav";
 import { LanguageProvider } from "@/lib/i18n/language-provider";
 import { SiteContentProvider } from "@/lib/site-content-provider";
-import { SeoMetaUpdater } from "@/components/seo-meta-updater";
 import { VisitTracker } from "@/components/visit-tracker";
+import { GoogleAnalytics } from "@/components/google-analytics";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteLogo } from "@/components/site-logo";
 import { FloatingCallButton } from "@/components/floating-call-button";
 import { Toaster } from "@/components/ui/sonner";
+import { getServerPublicContent } from "@/lib/server-public-content";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
 const appName = "BIOUBORKA.UZ";
-const appTitle = "Уборка квартир в Ташкенте от 25 000 сум | Биоуборка";
+const appTitle = "Клининг Ташкент, уборка квартир от 25 000 сум | Биоуборка";
 const appDescription =
-  "Клининг в Ташкенте: биоуборка квартир от 25 000 сум, химчистка мебели от 70 000 сум. Только безопасные средства, выезд по всему городу. +998 93 375 27 02.";
+  "Уборка квартир Ташкент: клининг от 25 000 сум/м², биоуборка, химчистка мебели и ковров безопасными средствами. Выезд по всему городу. +998 93 375 27 02.";
 const appUrl = "https://biouborka.uz";
 
 export const metadata: Metadata = {
@@ -68,31 +70,32 @@ export const metadata: Metadata = {
     canonical: appUrl,
     languages: {
       ru: appUrl,
-      "uz-Cyrl": `${appUrl}?lang=uzKrill`,
-      "uz-Latn": `${appUrl}?lang=uzLatin`,
+      "uz-Cyrl": `${appUrl}/uz-krill`,
+      "uz-Latn": `${appUrl}/uz-latin`,
       "x-default": appUrl,
     },
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const initialContent = await getServerPublicContent();
   return (
-    <html lang="ru" className={cn("font-sans", geist.variable)}>
+    <LocaleDocument className={cn("font-sans", geist.variable)}>
       <body className="antialiased min-h-screen bg-background flex flex-col">
+        <GoogleAnalytics />
         <BridgeProvider />
         <VisitTracker />
         <LanguageProvider>
-          <SeoMetaUpdater />
-          <SiteContentProvider>
+          <SiteContentProvider initialContent={initialContent}>
             <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md">
-              <div className="container mx-auto px-4 h-14 flex items-center justify-between gap-4">
-                <Link href="/" className="flex items-center">
+              <div className="container mx-auto px-4 min-h-14 py-2 flex items-center justify-between gap-4">
+                <LocalizedHomeLink>
                   <SiteLogo showName={appName} />
-                </Link>
+                </LocalizedHomeLink>
                 <div className="flex items-center gap-4">
                   <HeaderNav />
                   <LanguageSwitcher />
@@ -106,6 +109,6 @@ export default function RootLayout({
           </SiteContentProvider>
         </LanguageProvider>
       </body>
-    </html>
+    </LocaleDocument>
   );
 }

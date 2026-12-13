@@ -28,29 +28,10 @@ import {
 } from "@/components/ui/field";
 import { useLanguage } from "@/lib/i18n/language-provider";
 import { useSiteContent } from "@/lib/site-content-provider";
+import { captureLeadAttribution, trackGenerateLead } from "@/lib/analytics";
+import { buildOrderFormSchema } from "@/lib/validation/order-form";
 
-interface ValidationMessages {
-  name: string;
-  phone: string;
-  service: string;
-  date: string;
-  time: string;
-  address: string;
-}
-
-function buildSchema(messages: ValidationMessages) {
-  return z.object({
-    name: z.string().min(1, messages.name),
-    phone: z.string().min(1, messages.phone),
-    service: z.string().min(1, messages.service),
-    date: z.string().min(1, messages.date),
-    time: z.string().min(1, messages.time),
-    address: z.string().min(1, messages.address),
-    comment: z.string().optional(),
-  });
-}
-
-type OrderFormData = z.infer<ReturnType<typeof buildSchema>>;
+type OrderFormData = z.infer<ReturnType<typeof buildOrderFormSchema>>;
 
 interface OrderFormModalProps {
   open: boolean;
@@ -58,7 +39,13 @@ interface OrderFormModalProps {
   preselectedService?: string;
 }
 
-export function OrderFormModal({
+export function OrderFormModal(props: OrderFormModalProps) {
+  return (
+    <OrderFormContent key={props.preselectedService ?? "default"} {...props} />
+  );
+}
+
+function OrderFormContent({
   open,
   onOpenChange,
   preselectedService,
@@ -90,9 +77,10 @@ export function OrderFormModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setIsSubmitting(true);
 
-    const schema = buildSchema({
+    const schema = buildOrderFormSchema({
       name: t("validate.name"),
       phone: t("validate.phone"),
       service: t("order.validate.service"),
@@ -119,17 +107,27 @@ export function OrderFormModal({
       const response = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(result.data),
+        body: JSON.stringify({
+          ...result.data,
+          attribution: captureLeadAttribution(),
+          service:
+            allServices.find((service) => service.id === result.data.service)
+              ?.name ?? result.data.service,
+        }),
+        signal: AbortSignal.timeout(45_000),
       });
 
-      if (!response.ok) {
+      const confirmation = await response.json().catch(() => null);
+      if (!response.ok || confirmation?.saved !== true) {
         throw new Error("save failed");
       }
+
+      trackGenerateLead({ formName: "order", service: result.data.service });
 
       setFormData({
         name: "",
         phone: "",
-        service: "",
+        service: preselectedService ?? "",
         date: "",
         time: "",
         address: "",
@@ -155,8 +153,10 @@ export function OrderFormModal({
         <form onSubmit={handleSubmit}>
           <FieldGroup>
             <Field>
-              <FieldLabel>{t("field.name")}</FieldLabel>
+              <FieldLabel htmlFor="order-name">{t("field.name")}</FieldLabel>
               <Input
+                id="order-name"
+                autoComplete="name"
                 placeholder={t("field.namePlaceholder")}
                 value={formData.name}
                 onChange={(e) => handleChange("name", e.target.value)}
@@ -166,8 +166,11 @@ export function OrderFormModal({
             </Field>
 
             <Field>
-              <FieldLabel>{t("field.phone")}</FieldLabel>
+              <FieldLabel htmlFor="order-phone">{t("field.phone")}</FieldLabel>
               <Input
+                id="order-phone"
+                type="tel"
+                autoComplete="tel"
                 placeholder={t("field.phonePlaceholder")}
                 value={formData.phone}
                 onChange={(e) => handleChange("phone", e.target.value)}
@@ -177,12 +180,18 @@ export function OrderFormModal({
             </Field>
 
             <Field>
-              <FieldLabel>{t("order.fieldService")}</FieldLabel>
+              <FieldLabel htmlFor="order-service">
+                {t("order.fieldService")}
+              </FieldLabel>
               <Select
                 value={formData.service}
                 onValueChange={(value) => handleChange("service", value ?? "")}
+                items={allServices.map((service) => ({
+                  value: service.id,
+                  label: service.name,
+                }))}
               >
-                <SelectTrigger className="w-full">
+                <SelectTrigger id="order-service" className="w-full">
                   <SelectValue
                     placeholder={t("order.fieldServicePlaceholder")}
                   />
@@ -198,49 +207,72 @@ export function OrderFormModal({
               {errors.service && <FieldError>{errors.service}</FieldError>}
             </Field>
 
-            <div className="flex gap-3">
-              <Field className="flex-1">
-                <FieldLabel>{t("order.fieldDate")}</FieldLabel>
-                <Input
-                  type="date"
-                  value={formData.date}
-                  onChange={(e) => handleChange("date", e.target.value)}
-                  aria-invalid={!!errors.date}
-                />
-                {errors.date && <FieldError>{errors.date}</FieldError>}
-              </Field>
+            <details className="rounded-lg border p-3">
+              <summary className="cursor-pointer text-sm font-medium">
+                {t("order.optionalDetails")}
+              </summary>
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                {t("order.optionalDetailsHint")}
+              </p>
+              <div className="mt-4 space-y-4">
+                <div className="flex gap-3">
+                  <Field className="flex-1">
+                    <FieldLabel htmlFor="order-date">
+                      {t("order.fieldDate")}
+                    </FieldLabel>
+                    <Input
+                      id="order-date"
+                      type="date"
+                      value={formData.date}
+                      onChange={(e) => handleChange("date", e.target.value)}
+                      aria-invalid={!!errors.date}
+                    />
+                    {errors.date && <FieldError>{errors.date}</FieldError>}
+                  </Field>
 
-              <Field className="flex-1">
-                <FieldLabel>{t("order.fieldTime")}</FieldLabel>
-                <Input
-                  type="time"
-                  value={formData.time}
-                  onChange={(e) => handleChange("time", e.target.value)}
-                  aria-invalid={!!errors.time}
-                />
-                {errors.time && <FieldError>{errors.time}</FieldError>}
-              </Field>
-            </div>
+                  <Field className="flex-1">
+                    <FieldLabel htmlFor="order-time">
+                      {t("order.fieldTime")}
+                    </FieldLabel>
+                    <Input
+                      id="order-time"
+                      type="time"
+                      value={formData.time}
+                      onChange={(e) => handleChange("time", e.target.value)}
+                      aria-invalid={!!errors.time}
+                    />
+                    {errors.time && <FieldError>{errors.time}</FieldError>}
+                  </Field>
+                </div>
 
-            <Field>
-              <FieldLabel>{t("order.fieldAddress")}</FieldLabel>
-              <Input
-                placeholder={t("order.fieldAddressPlaceholder")}
-                value={formData.address}
-                onChange={(e) => handleChange("address", e.target.value)}
-                aria-invalid={!!errors.address}
-              />
-              {errors.address && <FieldError>{errors.address}</FieldError>}
-            </Field>
+                <Field>
+                  <FieldLabel htmlFor="order-address">
+                    {t("order.fieldAddress")}
+                  </FieldLabel>
+                  <Input
+                    id="order-address"
+                    autoComplete="street-address"
+                    placeholder={t("order.fieldAddressPlaceholder")}
+                    value={formData.address}
+                    onChange={(e) => handleChange("address", e.target.value)}
+                    aria-invalid={!!errors.address}
+                  />
+                  {errors.address && <FieldError>{errors.address}</FieldError>}
+                </Field>
 
-            <Field>
-              <FieldLabel>{t("order.fieldComment")}</FieldLabel>
-              <Textarea
-                placeholder={t("order.fieldCommentPlaceholder")}
-                value={formData.comment}
-                onChange={(e) => handleChange("comment", e.target.value)}
-              />
-            </Field>
+                <Field>
+                  <FieldLabel htmlFor="order-comment">
+                    {t("order.fieldComment")}
+                  </FieldLabel>
+                  <Textarea
+                    id="order-comment"
+                    placeholder={t("order.fieldCommentPlaceholder")}
+                    value={formData.comment}
+                    onChange={(e) => handleChange("comment", e.target.value)}
+                  />
+                </Field>
+              </div>
+            </details>
 
             <Button type="submit" className="w-full" disabled={isSubmitting}>
               {isSubmitting ? t("order.submitting") : t("order.submit")}

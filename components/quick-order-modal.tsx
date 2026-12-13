@@ -27,36 +27,35 @@ import {
 } from "@/components/ui/field";
 import { useLanguage } from "@/lib/i18n/language-provider";
 import { useSiteContent } from "@/lib/site-content-provider";
+import { captureLeadAttribution, trackGenerateLead } from "@/lib/analytics";
+import { buildQuickOrderSchema } from "@/lib/validation/order-form";
 
-interface ValidationMessages {
-  name: string;
-  phone: string;
-  service: string;
-}
-
-function buildSchema(messages: ValidationMessages) {
-  return z.object({
-    name: z.string().min(1, messages.name),
-    phone: z.string().min(1, messages.phone),
-    service: z.string().min(1, messages.service),
-  });
-}
-
-type QuickOrderData = z.infer<ReturnType<typeof buildSchema>>;
+type QuickOrderData = z.infer<ReturnType<typeof buildQuickOrderSchema>>;
 
 interface QuickOrderModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  preselectedService?: string;
 }
 
-export function QuickOrderModal({ open, onOpenChange }: QuickOrderModalProps) {
+export function QuickOrderModal(props: QuickOrderModalProps) {
+  return (
+    <QuickOrderContent key={props.preselectedService ?? "default"} {...props} />
+  );
+}
+
+function QuickOrderContent({
+  open,
+  onOpenChange,
+  preselectedService,
+}: QuickOrderModalProps) {
   const { t } = useLanguage();
   const { services } = useSiteContent();
   const allServices = services.flatMap((category) => category.services);
   const [formData, setFormData] = useState<QuickOrderData>({
     name: "",
     phone: "",
-    service: "",
+    service: preselectedService ?? "",
   });
   const [errors, setErrors] = useState<
     Partial<Record<keyof QuickOrderData, string>>
@@ -73,9 +72,10 @@ export function QuickOrderModal({ open, onOpenChange }: QuickOrderModalProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setIsSubmitting(true);
 
-    const schema = buildSchema({
+    const schema = buildQuickOrderSchema({
       name: t("validate.name"),
       phone: t("validate.phone"),
       service: t("order.validate.service"),
@@ -99,14 +99,24 @@ export function QuickOrderModal({ open, onOpenChange }: QuickOrderModalProps) {
       const response = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(result.data),
+        body: JSON.stringify({
+          ...result.data,
+          attribution: captureLeadAttribution(),
+          service:
+            allServices.find((service) => service.id === result.data.service)
+              ?.name ?? result.data.service,
+        }),
+        signal: AbortSignal.timeout(45_000),
       });
 
-      if (!response.ok) {
+      const confirmation = await response.json().catch(() => null);
+      if (!response.ok || confirmation?.saved !== true) {
         throw new Error("save failed");
       }
 
-      setFormData({ name: "", phone: "", service: "" });
+      trackGenerateLead({ formName: "quick", service: result.data.service });
+
+      setFormData({ name: "", phone: "", service: preselectedService ?? "" });
       setErrors({});
       onOpenChange(false);
       toast.success(t("order.success"));
@@ -127,8 +137,10 @@ export function QuickOrderModal({ open, onOpenChange }: QuickOrderModalProps) {
         <form onSubmit={handleSubmit}>
           <FieldGroup>
             <Field>
-              <FieldLabel>{t("field.name")}</FieldLabel>
+              <FieldLabel htmlFor="quick-name">{t("field.name")}</FieldLabel>
               <Input
+                id="quick-name"
+                autoComplete="name"
                 placeholder={t("field.namePlaceholder")}
                 value={formData.name}
                 onChange={(e) => handleChange("name", e.target.value)}
@@ -138,9 +150,11 @@ export function QuickOrderModal({ open, onOpenChange }: QuickOrderModalProps) {
             </Field>
 
             <Field>
-              <FieldLabel>{t("field.phone")}</FieldLabel>
+              <FieldLabel htmlFor="quick-phone">{t("field.phone")}</FieldLabel>
               <Input
+                id="quick-phone"
                 type="tel"
+                autoComplete="tel"
                 placeholder={t("field.phonePlaceholder")}
                 value={formData.phone}
                 onChange={(e) => handleChange("phone", e.target.value)}
@@ -150,12 +164,18 @@ export function QuickOrderModal({ open, onOpenChange }: QuickOrderModalProps) {
             </Field>
 
             <Field>
-              <FieldLabel>{t("order.fieldService")}</FieldLabel>
+              <FieldLabel htmlFor="quick-service">
+                {t("order.fieldService")}
+              </FieldLabel>
               <Select
                 value={formData.service}
                 onValueChange={(value) => handleChange("service", value ?? "")}
+                items={allServices.map((service) => ({
+                  value: service.id,
+                  label: service.name,
+                }))}
               >
-                <SelectTrigger className="w-full">
+                <SelectTrigger id="quick-service" className="w-full">
                   <SelectValue
                     placeholder={t("order.fieldServicePlaceholder")}
                   />

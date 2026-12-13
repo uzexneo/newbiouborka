@@ -1,17 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isDatabaseAvailable, ensureSiteVisitsTable } from "@/lib/db";
-import { createVisit } from "@/lib/models";
+import { createVisit, VisitConflictError } from "@/lib/models";
 import { visitSchema } from "@/lib/validation";
+import { isPublicAnalyticsPath } from "@/lib/analytics-paths";
+import { analyticsDate } from "@/lib/analytics-dates";
+import { databaseErrorDetails } from "@/lib/database-diagnostics";
+
+export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
-  if (!(await isDatabaseAvailable())) {
-    return NextResponse.json(
-      { error: "Аналитика недоступна в статическом режиме" },
-      { status: 503 }
-    );
-  }
-
-  const parsed = visitSchema.safeParse(await request.json());
+  const parsed = visitSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Некорректные данные", details: parsed.error.flatten() },
@@ -19,17 +17,41 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  if (!isPublicAnalyticsPath(parsed.data.path)) {
+    return NextResponse.json({ ok: true, saved: false }, { status: 202 });
+  }
+
+  if (!isDatabaseAvailable()) {
+    return NextResponse.json(
+      { error: "Не удалось сохранить посещение" },
+      { status: 503 }
+    );
+  }
+
   try {
     await ensureSiteVisitsTable();
-    const visit = await createVisit({
+    const { visit, created } = await createVisit({
       ...parsed.data,
-      date: new Date().toISOString().split("T")[0],
+      date: analyticsDate(new Date())!,
     });
-    return NextResponse.json(visit, { status: 201 });
+    return NextResponse.json(
+      { ok: true, saved: true, id: visit.id, duplicate: !created },
+      { status: created ? 201 : 200 }
+    );
   } catch (error) {
-    // Отсутствие таблицы site_visits или временная недоступность базы не должны
-    // ронять сайт и аналитику — логируем ошибку и возвращаем корректный ответ.
-    console.error("[visits] Ошибка сохранения посещения:", error);
-    return NextResponse.json({ ok: true, saved: false }, { status: 202 });
+    if (error instanceof VisitConflictError) {
+      return NextResponse.json(
+        { error: "Идентификатор посещения уже использован", saved: false },
+        { status: 409 }
+      );
+    }
+    console.error(
+      "[visits] Ошибка сохранения посещения:",
+      databaseErrorDetails(error, "put-visit")
+    );
+    return NextResponse.json(
+      { error: "Не удалось сохранить посещение", saved: false },
+      { status: 503 }
+    );
   }
 }
